@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
 
-  <link rel="stylesheet" href="style.css?v=46" />
+  <link rel="stylesheet" href="style.css?v=48" />
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
@@ -33,7 +33,10 @@
         <div class="header-left">
           <span id="header-sem-badge" class="badge-sem">BCA 2nd Year • Semester III</span>
           <h1 class="title">Syllabus Progress Checklist</h1>
-          <p id="greeting-text" class="greeting-text">Hello! Good Evening</p>
+          <div class="greeting-row">
+            <p id="greeting-text" class="greeting-text">Hello! Good Evening</p>
+            <span id="streak-badge" class="streak-badge hidden" title="Daily study streak">🔥 0d</span>
+          </div>
           <p class="subtitle">
             Track every subject, unit, chapter &amp; topic across laptop &amp; mobile.
           </p>
@@ -98,6 +101,15 @@
         </div>
         <div class="progress-track">
           <div id="overall-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div id="exam-countdown-bar" class="exam-countdown-bar">
+          <div id="exam-countdown-text" class="exam-countdown-text">
+            📅 Set your exam date to see your daily topic target.
+          </div>
+          <div class="exam-countdown-actions">
+            <input id="exam-date-input" type="date" class="exam-date-input" aria-label="Exam Start Date" />
+            <button id="btn-clear-exam-date" type="button" class="btn btn-muted hidden" style="padding:0.22rem 0.5rem;font-size:0.72rem;">Clear</button>
+          </div>
         </div>
       </div>
     </header>
@@ -265,9 +277,23 @@
     </div>
   </div>
 
+  <!-- Subject Info Modal (Books, COs & Exam Rules) -->
+  <div id="subject-info-modal" class="modal-backdrop">
+    <div class="modal-box modal-box-wide">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+        <div>
+          <h2 id="sub-info-title" class="modal-title">Subject Details</h2>
+          <p id="sub-info-subtitle" class="modal-desc">Marks, Credits, Course Outcomes &amp; Reference Books</p>
+        </div>
+        <button id="sub-info-close" type="button" class="btn btn-muted" style="padding:0.35rem 0.7rem;font-size:0.78rem;">Close</button>
+      </div>
+      <div id="sub-info-body" style="margin-top:0.85rem;"></div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast"></div>
 
-  <script src="app.js?v=46"></script>
+  <script src="app.js?v=48"></script>
 </body>
 </html>

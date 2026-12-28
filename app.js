@@ -1830,6 +1830,287 @@ const BCOM_1_SEM_1_SUBJECTS = [
   }
 ];
 
+
+// Official RMLAU 2026-27 NEP Metadata (Marks, Credits, L-T-P, Books, COs)
+const OFFICIAL_SUBJECT_META = {
+  y1s1_pst: {
+    marks: { ext: 75, int: 25, total: 100 }, credits: 4, ltp: '3-1-0',
+    cos: [
+      'CO1: Understand problem-solving principles and algorithmic thinking.',
+      'CO2: Apply structured programming constructs and representations.',
+      'CO3: Develop C programs using control structures and functions.',
+      'CO4: Analyze numerical/array/matrix problems using algorithms.',
+      'CO5: Demonstrate professional and ethical programming practices.'
+    ],
+    books: [
+      'Venkatesh, Nagaraju Y — Practical C Programming for Problem Solving, Khanna Book Publishing, 2024',
+      'AICTE — Programming for Problem Solving (with Lab Manual), Khanna Book Publishing, 2024',
+      'Harvey Deitel & Paul Deitel — C How to Program, 9th Ed., Pearson India',
+      'R.G. Dromey — How to Solve It by Computer'
+    ]
+  },
+  y1s1_csa: {
+    marks: { ext: 75, int: 25, total: 100 }, credits: 4, ltp: '4-0-0',
+    cos: [
+      'CO1: Understand fundamentals of computer architecture, organization, and components.',
+      'CO2: Apply addressing modes, instruction formats, and micro-operations in problem solving.',
+      'CO3: Analyze memory hierarchy, I/O organization, and CPU design concepts.',
+      'CO4: Evaluate performance based on control unit design, pipelining, and RISC/CISC features.',
+      'CO5: Demonstrate professional skills in interpreting computer hardware standards and tools.'
+    ],
+    books: [
+      'M. Morris Mano — Computer System Architecture, Pearson Education',
+      'M. Morris Mano — Digital Design, Pearson Education Asia',
+      'William Stallings — Computer Organization and Architecture, 8th Ed., PHI'
+    ]
+  },
+  y1s1_hist: {
+    marks: { ext: 75, int: 25, total: 100 }, credits: 2, ltp: '2-0-0',
+    cos: [
+      'CO1: Understand ancient India contribution to mathematics, astronomy, medicine, and technology.',
+      'CO2: Demonstrate knowledge of traditional scientific methods and cultural development.',
+      'CO3: Analyze historical evidence of scientific growth in ancient civilizations.',
+      'CO4: Interpret evolution of Indian innovations and their modern relevance.',
+      'CO5: Develop appreciation of ethical, cultural, and intellectual heritage of India.'
+    ],
+    books: [
+      'K.T.M. Hegde — An Introduction to Ancient Indian Metallurgy',
+      'D.M. Bose et al. — Concise History of Science in India',
+      'Satya Prakash — Prachin Bharat Mein Rasayan Ka Vikas (Hindi)'
+    ]
+  },
+  y1s1_math: {
+    marks: { ext: 75, int: 25, total: 100 }, credits: 6, ltp: '6-0-0',
+    cos: [
+      'CO1: Understand foundational math concepts: sets, relations, functions, and logic.',
+      'CO2: Apply matrix algebra, differentiation, and integration for computational problems.',
+      'CO3: Analyze discrete structures and mathematical modeling used in computer science.',
+      'CO4: Solve real-world problems using mathematical reasoning and quantitative techniques.',
+      'CO5: Demonstrate accuracy, logical reasoning, and ethical mathematical practices.'
+    ],
+    books: [
+      'B.S. Grewal — Elementary Engineering Mathematics',
+      'H.K. Dass — Advanced Engineering Mathematics, S. Chand',
+      'Shanti Narayan — Differential Calculus & Integral Calculus, S. Chand'
+    ]
+  },
+  y1s1_ict: { marks: { ext: 60, int: 40, total: 100 }, credits: 3, ltp: '2-0-2' },
+  y1s1_firstaid: { marks: { ext: 75, int: 25, total: 100 }, credits: 2, ltp: '2-0-0' },
+  y1s2_cpp: {
+    marks: { ext: 75, int: 25, total: 100 }, credits: 4, ltp: '4-0-0',
+    cos: [
+      'CO1: Understand fundamental concepts of Object Oriented Programming Using C++.',
+      'CO2: Apply OOP principles in C++ to solve computational problems.',
+      'CO3: Analyze and evaluate inheritance, polymorphism, and templates in C++.',
+      'CO4: Develop solutions using C++ files, streams, and exception handling.',
+      'CO5: Demonstrate professional skills and ethical considerations in C++ applications.'
+    ],
+    books: [
+      'A.R. Venugopal, Rajkumar, T. Ravishanker — Mastering C++, TMH',
+      'S.B. Lippman & J. Lajoie — C++ Primer, Addison Wesley',
+      'Robert Lafore — Object Oriented Programming using C++, Galgotia',
+      'D. Parsons — Object Oriented Programming using C++, BPB'
+    ]
+  },
+  y1s2_ds: {
+    marks: { ext: 75, int: 25, total: 100 }, credits: 4, ltp: '4-0-0',
+    cos: [
+      'CO1: Understand fundamental concepts of Data Structures.',
+      'CO2: Apply arrays, stacks, queues, and linked lists to solve computational problems.',
+      'CO3: Analyze trees, BST, B-Trees, sorting, and searching techniques.',
+      'CO4: Develop efficient algorithmic solutions using appropriate data structures.',
+      'CO5: Demonstrate professional skills in Data Structure implementations.'
+    ],
+    books: [
+      'E. Horowitz & S. Sahni — Fundamentals of Data Structures, Galgotia',
+      'R.S. Salaria — Data Structures & Algorithms, Khanna Publishing',
+      'Y. Langsam et al. — Data Structures using C and C++, PHI'
+    ]
+  },
+  java: {
+    marks: { ext: 75, int: 25, total: 100 }, credits: 4, ltp: '4-0-0',
+    cos: [
+      'CO1: Understand fundamental concepts of Java Programming & Dynamic Web Design.',
+      'CO2: Apply OOP, multithreading, networking, and JDBC to solve problems.',
+      'CO3: Develop web applications using HTML, Servlets, and JSP.'
+    ],
+    books: [
+      'Patrick Naughton & Herbert Schildt — Java 2: The Complete Reference, TMH',
+      'Jason Hunter — Java Servlet Programming, O Reilly',
+      'Hans Bergsten — JavaServer Pages, O Reilly'
+    ]
+  },
+  os: {
+    marks: { ext: 75, int: 25, total: 100 }, credits: 4, ltp: '4-0-0',
+    cos: [
+      'CO1: Understand Operating System concepts, memory management, and virtual memory.',
+      'CO2: Analyze CPU scheduling, process synchronization, and deadlocks.',
+      'CO3: Evaluate device management, disk scheduling, and file system implementation.'
+    ],
+    books: [
+      'Silberschatz & Galvin — Operating System Concepts, Pearson',
+      'Andrew S. Tanenbaum — Operating Systems, PHI',
+      'Madnick E. & Donovan J. — Operating Systems, TMH'
+    ]
+  },
+  nm: { marks: { ext: 75, int: 25, total: 100 }, credits: 4, ltp: '4-0-0' },
+  stats: {
+    marks: { ext: 75, int: 25, total: 100 }, credits: 6, ltp: '6-0-0',
+    books: [
+      'S.C. Gupta — Fundamentals of Statistics, Sultan Chand & Sons',
+      'D.N. Elhance — Fundamentals of Statistics, Kitab Mahal',
+      'D.C. Montgomery — Statistical Quality Control, Wiley'
+    ]
+  },
+  web: { marks: { ext: 60, int: 40, total: 100 }, credits: 3, ltp: '2-0-2' },
+  hv: { marks: { ext: 75, int: 25, total: 100 }, credits: 2, ltp: '2-0-0' }
+};
+
+function enrichBuiltInSubjects() {
+  const applyMeta = (arr) => (arr || []).forEach((s) => {
+    const m = OFFICIAL_SUBJECT_META[s.id];
+    if (m) {
+      if (!s.marks && m.marks) s.marks = m.marks;
+      if (!s.credits && m.credits) s.credits = m.credits;
+      if (!s.ltp && m.ltp) s.ltp = m.ltp;
+      if (!s.cos && m.cos) s.cos = m.cos;
+      if (!s.books && m.books) s.books = m.books;
+    }
+  });
+  applyMeta(YEAR_1_SEM_1_SUBJECTS);
+  applyMeta(YEAR_1_SEM_2_RESERVE.subjects);
+  applyMeta(YEAR_2_SEM_3_SUBJECTS);
+}
+
+// Add Official Practical Lab to Sem I
+YEAR_1_SEM_1_SUBJECTS.push({
+  id: 'y1s1_pst_lab',
+  shortName: 'C Programming Lab',
+  name: '7. Practical Lab for Problem Solving Techniques',
+  code: 'F0160701P',
+  category: 'CC 01 Lab',
+  isLab: true,
+  marks: { ext: 0, int: 0, total: 50 },
+  credits: 2,
+  ltp: '0-0-4',
+  units: [
+    {
+      id: 'y1s1_pst_lab-u1',
+      title: 'Lab Preparation & Practical Checklist',
+      groups: [
+        {
+          name: 'Core C Programs & Execution',
+          topics: [
+            'Basic I/O, Operators & Control Statements (if-else, switch)',
+            'Loop Programs (Prime, Palindrome, Armstrong, Factorial, Base Conversion)',
+            'Functions & Recursion Programs',
+            '1D / 2D Arrays, Matrix Operations, Searching & Sorting',
+            'String Manipulation Programs'
+          ]
+        },
+        {
+          name: 'File & Viva Readiness',
+          topics: [
+            'Practical File Written & Checked',
+            'Viva Revision Completed'
+          ]
+        }
+      ]
+    }
+  ]
+});
+
+// Add Missing Official Subjects & Labs to Sem II (1st Year)
+YEAR_1_SEM_2_RESERVE.subjects.push(
+  {
+    id: 'y1s2_cpp_lab',
+    shortName: 'C++ Practical Lab',
+    name: '3. Practical Lab for OOP Using C++',
+    code: 'F0260701P',
+    category: 'CC I Lab',
+    isLab: true,
+    marks: { ext: 0, int: 0, total: 50 },
+    credits: 2,
+    ltp: '0-0-4',
+    units: [
+      {
+        id: 'y1s2_cpp_lab-u1',
+        title: 'Lab Programs & File Checklist',
+        groups: [
+          {
+            name: 'C++ Lab Experiments',
+            topics: [
+              'Classes, Objects, Constructors & Destructors',
+              'Single, Multilevel & Multiple Inheritance',
+              'Function Overloading, Operator Overloading & Runtime Polymorphism',
+              'Templates (Generic Functions & Classes)',
+              'File Handling & Exception Handling in C++',
+              'Practical File Checked & Viva Ready'
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'y1s2_ds_lab',
+    shortName: 'Data Structure Lab',
+    name: '4. Practical Lab for Data Structure',
+    code: 'F0260702P',
+    category: 'CC II Lab',
+    isLab: true,
+    marks: { ext: 0, int: 0, total: 50 },
+    credits: 2,
+    ltp: '0-0-4',
+    units: [
+      {
+        id: 'y1s2_ds_lab-u1',
+        title: 'Lab Programs & File Checklist',
+        groups: [
+          {
+            name: 'Data Structure Lab Experiments',
+            topics: [
+              'Array & Sparse Matrix Operations',
+              'Stack Implementation & Infix-to-Postfix Conversion/Evaluation',
+              'Queue, Deque & Priority Queue Implementation',
+              'Singly & Doubly Linked List Operations',
+              'Binary Tree Traversals & BST Operations',
+              'Sorting (Insertion, Selection, Merge, Heap) & Searching Programs',
+              'Practical File Checked & Viva Ready'
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'y1s2_web',
+    shortName: 'Web Designing',
+    name: '5. Web Designing',
+    code: 'SEC 02',
+    category: 'Skill Enhancement',
+    marks: { ext: 60, int: 40, total: 100 },
+    credits: 3,
+    ltp: '2-0-2',
+    missingNotice: 'Official unit-wise syllabus for SEC 02 (Web Designing) has not been provided in the university PDF yet. Admin can add topics anytime.',
+    units: []
+  },
+  {
+    id: 'y1s2_hv',
+    shortName: 'Human Values & EVS',
+    name: '6. Human Values and Environment Studies',
+    code: 'AEC 02',
+    category: 'Ability Enhancement',
+    marks: { ext: 75, int: 25, total: 100 },
+    credits: 2,
+    ltp: '2-0-0',
+    missingNotice: 'Official unit-wise syllabus for AEC 02 has not been provided in the university PDF yet. Admin can add topics anytime.',
+    units: []
+  }
+);
+
+enrichBuiltInSubjects();
+
 const COURSES = {
   bca: {
     id: 'bca',
@@ -1888,6 +2169,9 @@ const COURSE_STORAGE_KEY = 'syllabus_selected_course_v1';
 const YEAR_STORAGE_KEY = 'syllabus_selected_year_v1';
 const COLLAPSED_UNITS_KEY = 'syllabus_collapsed_units_v1';
 const COLLAPSED_CHAPTERS_KEY = 'syllabus_collapsed_chapters_v1';
+const TOPIC_TAGS_KEY = 'syllabus_topic_tags_v1';
+const EXAM_DATES_KEY = 'syllabus_exam_dates_v1';
+const STREAK_STORAGE_KEY = 'syllabus_streak_v1';
 
 let selectedCourse = 'bca';
 let selectedYear = 'bca_y2';
@@ -1898,6 +2182,10 @@ let filterMode = 'all';
 let searchQuery = '';
 let collapsedUnits = {};
 let collapsedChapters = {};
+let topicTags = {};
+let examDates = {};
+let streakData = { count: 0, lastDate: '' };
+let pushDebounceTimer = null;
 let pendingModalAction = null;
 let promptDismissedThisSession = false;
 let guestTickCount = 0;
@@ -2020,9 +2308,6 @@ function loadAdminAccessForUser(user) {
       updateAuthUI();
       updateYearUI();
       updateLeaderboardButtonVisibility();
-      if (activeAdminConfig && typeof loadAdminSecretsIfAllowed === 'function') {
-        loadAdminSecretsIfAllowed(user);
-      }
       render();
       return activeAdminConfig;
     })
@@ -2181,6 +2466,67 @@ function saveCollapseState() {
   } catch (e) {}
 }
 
+function getTodayDateStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getYesterdayDateStr() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function recordStudyActivity() {
+  const today = getTodayDateStr();
+  if (streakData.lastDate === today) return;
+  if (streakData.lastDate === getYesterdayDateStr()) {
+    streakData = { count: (streakData.count || 0) + 1, lastDate: today };
+  } else {
+    streakData = { count: 1, lastDate: today };
+  }
+  try { localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(streakData)); } catch (e) {}
+  updateStreakUI();
+}
+
+function getDisplayStreakCount() {
+  if (!streakData || !streakData.count || !streakData.lastDate) return 0;
+  const today = getTodayDateStr();
+  const yest = getYesterdayDateStr();
+  return (streakData.lastDate === today || streakData.lastDate === yest) ? streakData.count : 0;
+}
+
+function updateStreakUI() {
+  const badge = document.getElementById('streak-badge');
+  if (!badge) return;
+  const count = getDisplayStreakCount();
+  if (count > 0) {
+    badge.textContent = `🔥 ${count}-day streak`;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+function saveLocalState() {
+  try {
+    localStorage.setItem(COURSE_STORAGE_KEY, selectedCourse);
+    localStorage.setItem(YEAR_STORAGE_KEY, selectedYear);
+    localStorage.setItem(TOPIC_TAGS_KEY, JSON.stringify(topicTags));
+    localStorage.setItem(EXAM_DATES_KEY, JSON.stringify(examDates));
+    localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(streakData));
+    if (currentUser) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap));
+    }
+  } catch (e) {}
+}
+
 function loadState() {
   checkedMap = {};
   try {
@@ -2194,18 +2540,20 @@ function loadState() {
     if (savedCU) collapsedUnits = JSON.parse(savedCU) || {};
     const savedCC = localStorage.getItem(COLLAPSED_CHAPTERS_KEY);
     if (savedCC) collapsedChapters = JSON.parse(savedCC) || {};
+    const savedTags = localStorage.getItem(TOPIC_TAGS_KEY);
+    if (savedTags) topicTags = JSON.parse(savedTags) || {};
+    const savedDates = localStorage.getItem(EXAM_DATES_KEY);
+    if (savedDates) examDates = JSON.parse(savedDates) || {};
+    const savedStreak = localStorage.getItem(STREAK_STORAGE_KEY);
+    if (savedStreak) streakData = JSON.parse(savedStreak) || { count: 0, lastDate: '' };
   } catch (e) {}
 }
 
 function saveState(skipCloud) {
+  saveLocalState();
   if (!currentUser) return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap));
-    localStorage.setItem(COURSE_STORAGE_KEY, selectedCourse);
-    localStorage.setItem(YEAR_STORAGE_KEY, selectedYear);
-  } catch (e) {}
   if (!skipCloud && fbDb) {
-    pushToCloud();
+    schedulePushToCloud();
   }
 }
 
@@ -2564,7 +2912,16 @@ function loadLeaderboard(checkCongrats) {
     });
 }
 
+function schedulePushToCloud() {
+  if (!currentUser || !fbDb) return;
+  clearTimeout(pushDebounceTimer);
+  pushDebounceTimer = setTimeout(() => {
+    pushToCloud();
+  }, 1400);
+}
+
 function pushToCloud() {
+  clearTimeout(pushDebounceTimer);
   if (!currentUser || !fbDb) return;
   const activeStats = getYearStatsFor(selectedCourse, selectedYear);
   const y1Stats = getYearStatsFor('bca', 'bca_y1');
@@ -2579,6 +2936,9 @@ function pushToCloud() {
     selectedCourse: selectedCourse,
     selectedYear: selectedYear,
     checkedMap: checkedMap,
+    topicTags: topicTags,
+    examDates: examDates,
+    streakData: streakData,
     overallPct: activeStats.pct,
     doneCount: activeStats.done,
     totalCount: activeStats.total,
@@ -2600,13 +2960,7 @@ function pushToCloud() {
   fbDb
     .collection('users')
     .doc(currentUser.uid)
-    .set(payload)
-    .then(() => {
-      const cfg = getCurrentYearConfig();
-      fetchClassLeaderboard(cfg.id)
-        .then((ranked) => checkTop3Achievement(ranked, cfg.id, cfg.semLabel))
-        .catch(() => {});
-    })
+    .set(payload, { merge: true })
     .catch(() => {});
 }
 
@@ -2616,24 +2970,7 @@ function openCourseYearPickerModal() {
   document.getElementById('year-picker-modal').classList.add('open');
 }
 
-const GEMINI_KEY_STORAGE = 'admin_gemini_api_key_v1';
-let cachedAdminGeminiKey = '';
-try { cachedAdminGeminiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch (e) {}
-
-function loadAdminSecretsIfAllowed(user) {
-  if (!fbDb || !canAdminAddSyllabus(user)) return;
-  fbDb.collection('admin_config').doc('secrets').get()
-    .then((doc) => {
-      if (doc.exists && doc.data() && doc.data().geminiApiKey) {
-        cachedAdminGeminiKey = doc.data().geminiApiKey;
-        try { localStorage.setItem(GEMINI_KEY_STORAGE, cachedAdminGeminiKey); } catch (e) {}
-      }
-    })
-    .catch(() => {});
-}
-
 function startCloudListener(user) {
-  loadAdminSecretsIfAllowed(user);
   if (unsubscribeSnapshot) {
     unsubscribeSnapshot();
     unsubscribeSnapshot = null;
@@ -2651,6 +2988,16 @@ function startCloudListener(user) {
           updateYearUI();
         } else if (guestTickCount === 0) {
           openCourseYearPickerModal();
+        }
+        if (data.topicTags && typeof data.topicTags === 'object') {
+          topicTags = { ...data.topicTags };
+        }
+        if (data.examDates && typeof data.examDates === 'object') {
+          examDates = { ...data.examDates };
+        }
+        if (data.streakData && typeof data.streakData === 'object') {
+          streakData = { ...data.streakData };
+          updateStreakUI();
         }
         if (data.checkedMap) {
           if (guestTickCount > 0) {
@@ -3256,6 +3603,22 @@ function renderAdminAllSyllabus() {
 }
 
 
+function detectCourseAndYearFromText(rawText) {
+  const txt = String(rawText || '').slice(0, 6000);
+  let courseName = '';
+  let yearLabel = '';
+  if (/\bB\.?\s*C\.?\s*A\.?\b/i.test(txt)) courseName = 'BCA';
+  else if (/\bB\.?\s*Com\.?\b/i.test(txt)) courseName = /delhi\s+university|\bDU\b/i.test(txt) ? 'DU B.Com' : 'B.Com';
+  else if (/\bB\.?\s*B\.?\s*A\.?\b/i.test(txt)) courseName = 'BBA';
+  else if (/\bM\.?\s*C\.?\s*A\.?\b/i.test(txt)) courseName = 'MCA';
+
+  if (/semester\s*[-:]?\s*(iv|4\b)|4th\s*sem/i.test(txt)) yearLabel = '2nd Year (Semester IV)';
+  else if (/semester\s*[-:]?\s*(iii|3\b)|3rd\s*sem/i.test(txt)) yearLabel = '2nd Year (Semester III)';
+  else if (/semester\s*[-:]?\s*(ii|2\b)|2nd\s*sem/i.test(txt)) yearLabel = '1st Year (Semester II)';
+  else if (/semester\s*[-:]?\s*(i\b|1\b)|1st\s*sem/i.test(txt)) yearLabel = '1st Year (Semester I)';
+  return { courseName, yearLabel };
+}
+
 function parsePlainTextSyllabus(rawText, defaultSubjectName) {
   const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const units = [];
@@ -3317,83 +3680,6 @@ function parsePlainTextSyllabus(rawText, defaultSubjectName) {
       units
     }
   ];
-}
-
-async function parseWithGeminiApi(apiKey, rawText) {
-  const prompt = `You are an expert Indian university syllabus parser. Extract a clean, accurate, deterministic syllabus checklist from the provided text.
-
-STRICT RULES:
-1. Course & Year Detection:
-   - Detect courseName accurately (e.g., "DU B.Com" if University of Delhi + B.Com, "BCA", "BBA", "MCA", etc., or "" if not stated).
-   - Detect yearLabel accurately (e.g., "1st Year (Semester I)", "2nd Year (Semester III)", or "" if not stated).
-2. Hierarchy (Subject -> Units -> Chapters/Lessons -> Topics):
-   - If the PDF has Lessons/Chapters inside a Unit, put each Lesson as a group in "groups".
-   - If the PDF only has bullets inside a Unit (no Lessons), put them under one group named "Core Topics".
-   - Keep EVERY bullet point or numbered subtopic from the syllabus intact as its own topic string. Do NOT randomly merge separate bullets or invent extra topics.
-3. What to IGNORE completely:
-   - Suggested Readings, References, Bibliography, Recommended Books, Glossaries, Learning Objectives, Summary, In-Text Questions, Self-Assessment Questions, Answer Keys, and standalone page numbers or "(X lectures)" lines.
-4. Example Output Format:
-{
-  "courseName": "DU B.Com",
-  "yearLabel": "1st Year (Semester I)",
-  "subjects": [
-    {
-      "id": "bcom_evs",
-      "shortName": "Environmental Studies",
-      "name": "Environmental Studies",
-      "code": "Core Module",
-      "category": "Compulsory",
-      "units": [
-        {
-          "id": "bcom_evs_u1",
-          "title": "Unit 1 — Introduction to Environmental Studies (2 Lectures)",
-          "groups": [
-            {
-              "name": "Core Topics",
-              "topics": [
-                "Multidisciplinary nature of environmental studies",
-                "Scope and importance",
-                "Need for public awareness"
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
-
-Now extract the complete syllabus from this text following the exact rules and JSON schema above:
-${rawText.slice(0, 120000)}`;
-
-  const models = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
-  let lastErr = null;
-  for (const model of models) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0 }
-        })
-      }
-    );
-    if (res.ok) {
-      const data = await res.json();
-      const txt = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-      return JSON.parse(txt);
-    }
-    const err = await res.json().catch(() => ({}));
-    const msg = (err.error && err.error.message) || `Gemini API error (${res.status})`;
-    lastErr = new Error(msg);
-    if (res.status === 503 || res.status === 429 || res.status === 404 || /high demand|overloaded|unavailable/i.test(msg)) {
-      continue;
-    }
-    throw lastErr;
-  }
-  throw lastErr || new Error('All Gemini models are currently busy. Try again in a minute.');
 }
 
 async function extractPdfTextClient(file) {
@@ -3606,6 +3892,16 @@ function renderYearEditorHtml() {
             <button type="button" data-toggle-edit-sub="${si}" class="btn btn-outline">${isOpen ? 'Close Units ▲' : `Edit Units (${(sub.units || []).length}) ▼`}</button>
             <button type="button" data-del-edit-sub="${si}" class="btn btn-danger-soft">Delete Subject</button>
           </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.4rem;align-items:center;">
+            <input type="number" class="add-syl-input" style="width:82px;" data-edit-sub-ext="${si}" value="${sub.marks?.ext ?? ''}" placeholder="Ext" title="External Marks" />
+            <input type="number" class="add-syl-input" style="width:82px;" data-edit-sub-int="${si}" value="${sub.marks?.int ?? ''}" placeholder="Int" title="Internal Marks" />
+            <input type="number" class="add-syl-input" style="width:86px;" data-edit-sub-total="${si}" value="${sub.marks?.total ?? ''}" placeholder="Total" title="Total Marks" />
+            <input type="number" class="add-syl-input" style="width:82px;" data-edit-sub-credits="${si}" value="${sub.credits ?? ''}" placeholder="Credits" title="Credits" />
+            <input type="text" class="add-syl-input" style="width:92px;" data-edit-sub-ltp="${si}" value="${escapeHtml(sub.ltp || '')}" placeholder="L-T-P" title="L-T-P e.g. 3-1-0" />
+            <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;font-weight:600;cursor:pointer;">
+              <input type="checkbox" data-edit-sub-lab="${si}" ${sub.isLab ? 'checked' : ''} /> Practical Lab
+            </label>
+          </div>
           <div style="margin-top:0.45rem;padding:0.45rem 0.6rem;border:1px solid #fcd34d;background:#fffbeb;border-radius:0.45rem;">
             <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.84rem;font-weight:600;color:#92400e;cursor:pointer;">
               <input type="checkbox" data-edit-sub-pending="${si}" ${sub.missingNotice ? 'checked' : ''} />
@@ -3617,7 +3913,17 @@ function renderYearEditorHtml() {
           </div>
           ${
             isOpen
-              ? `<div style="margin-top:0.5rem;">
+              ? `<div style="margin-top:0.55rem;">
+                   <div class="add-syl-grid" style="margin-bottom:0.55rem;">
+                     <div>
+                       <label class="add-syl-label">📚 Recommended Books (1 per line)</label>
+                       <textarea class="add-syl-textarea" style="min-height:70px;" data-edit-sub-books="${si}" placeholder="Author — Book Name, Publisher">${escapeHtml((sub.books || []).join('\n'))}</textarea>
+                     </div>
+                     <div>
+                       <label class="add-syl-label">🎯 Course Outcomes / COs (1 per line)</label>
+                       <textarea class="add-syl-textarea" style="min-height:70px;" data-edit-sub-cos="${si}" placeholder="CO1: ...">${escapeHtml((sub.cos || []).join('\n'))}</textarea>
+                     </div>
+                   </div>
                    ${unitsHtml}
                    <button type="button" data-add-edit-unit="${si}" class="btn btn-outline" style="margin-top:0.5rem;">+ Add Unit</button>
                  </div>`
@@ -3735,12 +4041,16 @@ function renderAdminAddSyllabus() {
               <span class="${y.isDraft ? 'pill-warn' : 'pill-cat'}" style="margin-left:0.35rem;font-size:0.7rem;">
                 ${y.isDraft ? 'Draft (Only You)' : 'Live (Public)'}
               </span>
+              ${(() => {
+                const pendingCnt = (y.subjects || []).filter((s) => !!s.missingNotice).length;
+                return pendingCnt > 0 ? `<span class="pill-warn" style="margin-left:0.3rem;font-size:0.7rem;">⚠ ${pendingCnt} Pending</span>` : '';
+              })()}
               <div class="unit-sub">${(y.subjects || []).length} subjects</div>
             </div>
             <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
               <button type="button" data-preview-course="${escapeHtml(c.id)}" data-preview-year="${escapeHtml(y.id)}" class="btn btn-outline">Preview</button>
               <button type="button" data-edit-course="${escapeHtml(c.id)}" data-edit-year="${escapeHtml(y.id)}" class="btn btn-outline">Edit Subjects/Units</button>
-              ${c.isCustom || !['bca_y1', 'bca_y2', 'bcom_y1'].includes(y.id) ? `<button type="button" data-toggle-publish-course="${escapeHtml(c.id)}" data-toggle-publish-year="${escapeHtml(y.id)}" class="btn ${y.isDraft ? 'btn-primary' : 'btn-muted'}">${y.isDraft ? 'Publish' : 'Hide'}</button>` : ''}
+              <button type="button" data-toggle-publish-course="${escapeHtml(c.id)}" data-toggle-publish-year="${escapeHtml(y.id)}" class="btn ${y.isDraft ? 'btn-primary' : 'btn-muted'}">${y.isDraft ? 'Publish Live' : 'Hide (Draft)'}</button>
               <button type="button" data-delete-custom-year="${escapeHtml(c.id)}" data-year-id="${escapeHtml(y.id)}" class="btn btn-danger-soft">Delete Semester</button>
             </div>
           </div>
@@ -3777,7 +4087,7 @@ function renderAdminAddSyllabus() {
 
     <div class="add-syl-card">
       <button type="button" id="btn-toggle-manual-add" class="admin-year-header" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;color:inherit;">
-        <span style="font-weight:700;font-size:0.95rem;">➕ Add Subject Manually (No AI Needed)</span>
+        <span style="font-weight:700;font-size:0.95rem;">➕ Add Subject Manually (Multi-Unit + Marks/Books)</span>
         <span id="manual-add-arrow" style="font-size:0.85rem;color:#64748b;">▼</span>
       </button>
       <div id="manual-add-body" class="hidden" style="margin-top:0.75rem;">
@@ -3790,25 +4100,33 @@ function renderAdminAddSyllabus() {
             </select>
           </div>
           <div>
-            <label class="add-syl-label">Paper Code (e.g. SEC 02, F0260701T)</label>
-            <input id="man-sub-code" class="add-syl-input" placeholder="e.g. SEC 02" />
+            <label class="add-syl-label">Paper Code (e.g. BCA401T, SEC 02)</label>
+            <input id="man-sub-code" class="add-syl-input" placeholder="e.g. BCA401T" />
           </div>
           <div>
             <label class="add-syl-label">Subject Full Name *</label>
-            <input id="man-sub-name" class="add-syl-input" placeholder="e.g. Web Designing" />
+            <input id="man-sub-name" class="add-syl-input" placeholder="e.g. 1. Computer Graphics" />
           </div>
           <div>
             <label class="add-syl-label">Short Name (for card/tab)</label>
-            <input id="man-sub-short" class="add-syl-input" placeholder="e.g. Web Design" />
+            <input id="man-sub-short" class="add-syl-input" placeholder="e.g. Computer Graphics" />
           </div>
           <div>
-            <label class="add-syl-label">Category (e.g. CC I, SEC 02, AEC 02, Lab)</label>
-            <input id="man-sub-cat" class="add-syl-input" placeholder="e.g. SEC 02" />
+            <label class="add-syl-label">Category (e.g. CC I, Major, SEC, Lab)</label>
+            <input id="man-sub-cat" class="add-syl-input" placeholder="e.g. Major" />
           </div>
-          <div>
-            <label class="add-syl-label">Unit Title *</label>
-            <input id="man-unit-title" class="add-syl-input" value="UNIT-I" placeholder="e.g. UNIT-I — Introduction" />
+          <div style="display:flex;align-items:flex-end;padding-bottom:0.25rem;">
+            <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.84rem;font-weight:700;cursor:pointer;">
+              <input type="checkbox" id="man-is-lab" /> 🧪 Practical / Lab Paper
+            </label>
           </div>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.55rem;">
+          <input id="man-ext-marks" type="number" class="add-syl-input" style="width:92px;" placeholder="Ext (75)" title="External Marks" />
+          <input id="man-int-marks" type="number" class="add-syl-input" style="width:92px;" placeholder="Int (25)" title="Internal Marks" />
+          <input id="man-tot-marks" type="number" class="add-syl-input" style="width:98px;" placeholder="Total (100)" title="Total Marks" />
+          <input id="man-credits" type="number" class="add-syl-input" style="width:92px;" placeholder="Credits (4)" title="Credits" />
+          <input id="man-ltp" type="text" class="add-syl-input" style="width:105px;" placeholder="L-T-P (4-0-0)" title="L-T-P" />
         </div>
         <div id="man-new-year-fields" class="add-syl-grid hidden" style="margin-top:0.55rem;padding:0.6rem;border:1px dashed #6366f1;border-radius:0.5rem;">
           <div>
@@ -3817,7 +4135,7 @@ function renderAdminAddSyllabus() {
           </div>
           <div>
             <label class="add-syl-label">New Year / Semester Name *</label>
-            <input id="man-new-year-label" class="add-syl-input" placeholder="e.g. 1st Year (Semester II)" />
+            <input id="man-new-year-label" class="add-syl-input" placeholder="e.g. 2nd Year (Semester IV)" />
           </div>
         </div>
         <div style="margin-top:0.6rem;padding:0.55rem 0.7rem;border:1px solid #fcd34d;background:#fffbeb;border-radius:0.5rem;">
@@ -3830,19 +4148,40 @@ function renderAdminAddSyllabus() {
             <input id="man-pending-msg" class="add-syl-input" style="border-color:#fcd34d;" value="Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released." />
           </div>
         </div>
-        <div id="man-topics-section">
-          <div style="margin-top:0.55rem;">
-            <label class="add-syl-label">Chapter / Lesson Name</label>
-            <input id="man-chap-name" class="add-syl-input" value="Core Topics" placeholder="e.g. HTML Basics" />
+        <div id="man-topics-section" style="margin-top:0.6rem;">
+          <div id="man-units-container">
+            <div class="man-unit-block" style="padding:0.65rem;border:1px solid #cbd5e1;border-radius:0.55rem;margin-bottom:0.55rem;">
+              <div class="add-syl-grid" style="margin-top:0;">
+                <div>
+                  <label class="add-syl-label">Unit Title *</label>
+                  <input class="add-syl-input man-unit-title" value="UNIT-I" placeholder="e.g. UNIT-I — Introduction" />
+                </div>
+                <div>
+                  <label class="add-syl-label">Chapter / Group Name</label>
+                  <input class="add-syl-input man-chap-name" value="Core Topics" placeholder="e.g. Basics" />
+                </div>
+              </div>
+              <div style="margin-top:0.45rem;">
+                <label class="add-syl-label">Topics (har line me ek topic likho)</label>
+                <textarea class="add-syl-textarea man-topics" style="min-height:90px;" placeholder="Topic 1&#10;Topic 2&#10;Topic 3"></textarea>
+              </div>
+            </div>
           </div>
-          <div style="margin-top:0.55rem;">
-            <label class="add-syl-label">Topics / Subtopics (har line me ek topic likho)</label>
-            <textarea id="man-topics" class="add-syl-input" rows="5" placeholder="Topic 1&#10;Topic 2&#10;Topic 3"></textarea>
+          <button type="button" id="btn-man-add-unit" class="btn btn-outline" style="margin-bottom:0.55rem;">+ Add Another Unit</button>
+          <div class="add-syl-grid">
+            <div>
+              <label class="add-syl-label">📚 Recommended Books (optional, 1 per line)</label>
+              <textarea id="man-books" class="add-syl-textarea" style="min-height:68px;" placeholder="Author — Book Name"></textarea>
+            </div>
+            <div>
+              <label class="add-syl-label">🎯 Course Outcomes (optional, 1 per line)</label>
+              <textarea id="man-cos" class="add-syl-textarea" style="min-height:68px;" placeholder="CO1: ..."></textarea>
+            </div>
           </div>
         </div>
-        <div style="margin-top:0.6rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-          <button type="button" id="btn-save-manual-subject" class="btn btn-primary">Save Subject to Semester</button>
-          <span class="unit-sub">Aur units add karne ke liye save ke baad upar <strong>Edit Subjects/Units</strong> use karo.</span>
+        <div style="margin-top:0.65rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="btn-save-manual-subject" class="btn btn-primary">Save Live to Semester</button>
+          <button type="button" id="btn-save-manual-draft" class="btn btn-outline">Save as Draft &amp; Preview</button>
         </div>
       </div>
     </div>
@@ -3879,40 +4218,33 @@ function renderAdminAddSyllabus() {
     </div>
 
     <div class="add-syl-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-        <div style="font-weight:700;font-size:0.95rem;">Upload Syllabus PDF (Optional Auto-Detect / AI)</div>
-        <button type="button" id="btn-toggle-key-box" class="btn btn-muted" style="padding:0.22rem 0.55rem;font-size:0.72rem;">
-          ${cachedAdminGeminiKey ? '🔑 AI Key Saved' : '🔑 Set Gemini Key'}
-        </button>
-      </div>
-      <div id="admin-key-box" class="hidden" style="margin-top:0.55rem;padding:0.6rem;border:1px solid #cbd5e1;border-radius:0.5rem;">
-        <label class="add-syl-label">Gemini API Key (saved privately in your Admin account, never shown publicly)</label>
-        <div style="display:flex;gap:0.4rem;">
-          <input id="add-gemini-key" type="password" class="add-syl-input" value="${escapeHtml(cachedAdminGeminiKey)}" placeholder="Paste key once from aistudio.google.com" />
-          <button type="button" id="btn-save-gemini-key" class="btn btn-primary">Save</button>
+      <div style="font-weight:700;font-size:0.95rem;">📋 Smart Paste Syllabus (All Units at Once — 100% Free, No AI)</div>
+      <div class="unit-sub" style="margin-top:0.2rem;">WhatsApp ya college PDF se syllabus copy-paste karo (ya niche PDF se raw text load karo), phir Preview karke save karo — koi galat AI output nahi!</div>
+      <div class="add-syl-grid" style="margin-top:0.55rem;">
+        <div>
+          <label class="add-syl-label">Subject Name *</label>
+          <input id="add-subject-name" class="add-syl-input" placeholder="e.g. 1. Computer Graphics" />
+        </div>
+        <div>
+          <label class="add-syl-label">Optional: Load Raw Text from PDF</label>
+          <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+            <input id="add-pdf-file" type="file" accept="application/pdf" style="font-size:0.78rem;max-width:190px;" />
+            <button type="button" id="btn-read-pdf-free" class="btn btn-outline" style="padding:0.32rem 0.6rem;">Load PDF Text</button>
+          </div>
         </div>
       </div>
       <div style="margin-top:0.55rem;">
-        <label class="add-syl-label">Subject Name (optional — auto-detected from PDF if blank)</label>
-        <input id="add-subject-name" class="add-syl-input" placeholder="e.g. Environmental Studies" />
+        <label class="add-syl-label">Paste Full Subject Syllabus (Unit I, Unit II... lines auto-detect ho jayengi)</label>
+        <textarea id="smart-paste-text" class="add-syl-textarea" style="min-height:135px;" placeholder="Unit I - Introduction&#10;Topic 1&#10;Topic 2&#10;&#10;Unit II - Next Unit&#10;Topic 3&#10;Topic 4"></textarea>
       </div>
-      <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
-        <input id="add-pdf-file" type="file" accept="application/pdf" class="${selectedPdfFile ? 'hidden' : ''}" style="font-size:0.8rem;" />
-        ${
-          selectedPdfFile
-            ? `<div style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.3rem 0.65rem;border-radius:0.5rem;border:1px solid #cbd5e1;font-size:0.8rem;">
-                 <span>📄 <strong>${escapeHtml(selectedPdfFile.name)}</strong></span>
-                 <button type="button" id="btn-clear-pdf-file" class="btn btn-danger-soft" style="padding:0.15rem 0.45rem;font-size:0.72rem;" title="Remove PDF">✕</button>
-               </div>`
-            : ''
-        }
-        <button type="button" id="btn-read-pdf-free" class="btn btn-outline">Auto-Detect (Free)</button>
-        <button type="button" id="btn-read-pdf-ai" class="btn btn-primary">Gemini AI Detect</button>
+      <div style="margin-top:0.6rem;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+        <button type="button" id="btn-parse-pasted-text" class="btn btn-primary">Parse &amp; Preview Units</button>
+        <button type="button" id="btn-clear-paste-text" class="btn btn-muted" style="padding:0.4rem 0.7rem;font-size:0.78rem;">Clear</button>
       </div>
       <div id="add-scan-progress" class="scan-progress-wrap hidden">
-        <div id="add-scan-progress-text" class="scan-progress-text">Starting...</div>
+        <div id="add-scan-progress-text" class="scan-progress-text">Reading PDF...</div>
         <div class="scan-progress-track">
-          <div id="add-scan-progress-fill" class="scan-progress-fill" style="width: 15%;"></div>
+          <div id="add-scan-progress-fill" class="scan-progress-fill" style="width: 30%;"></div>
         </div>
       </div>
       <div id="add-parse-status" class="unit-sub" style="margin-top:0.5rem;"></div>
@@ -4029,15 +4361,7 @@ function renderAdminAddSyllabus() {
     });
   }
 
-  const pdfInp = document.getElementById('add-pdf-file');
-  if (pdfInp) {
-    pdfInp.addEventListener('change', () => {
-      if (pdfInp.files && pdfInp.files[0]) {
-        selectedPdfFile = pdfInp.files[0];
-        renderAdminAddSyllabus();
-      }
-    });
-  }
+
   const chkDet = document.getElementById('chk-use-detected');
   const manWrap = document.getElementById('add-manual-target-wrap');
   if (chkDet && manWrap) {
@@ -4296,6 +4620,35 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function renderExamCountdown(stats) {
+  const cfg = getCurrentYearConfig();
+  const txtEl = document.getElementById('exam-countdown-text');
+  const inpEl = document.getElementById('exam-date-input');
+  const clearBtn = document.getElementById('btn-clear-exam-date');
+  if (!txtEl || !inpEl) return;
+  const savedDate = examDates[cfg.id] || '';
+  inpEl.value = savedDate;
+  if (clearBtn) clearBtn.classList.toggle('hidden', !savedDate);
+  if (!savedDate) {
+    txtEl.innerHTML = '📅 Set your exam date to see your daily topic target.';
+    return;
+  }
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(savedDate + 'T00:00:00');
+  const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+  if (stats.left === 0 && stats.total > 0) {
+    txtEl.innerHTML = `🎉 <strong>100% Syllabus Done!</strong> Exams in ${Math.max(diffDays, 0)} day(s) — time for revision.`;
+  } else if (diffDays > 0) {
+    const perDay = Math.ceil(stats.left / diffDays);
+    txtEl.innerHTML = `⏳ Exams in <strong>${diffDays} day${diffDays === 1 ? '' : 's'}</strong> • ${stats.left} topics left → Target: <strong>${perDay} topic${perDay === 1 ? '' : 's'}/day</strong>`;
+  } else if (diffDays === 0) {
+    txtEl.innerHTML = `🔥 <strong>Exam Day is Today!</strong> All the best!`;
+  } else {
+    txtEl.innerHTML = `📅 Exam date (${escapeHtml(savedDate)}) passed • Update date for your next exam.`;
+  }
+}
+
 function renderOverall() {
   const stats = getOverallStats();
   document.getElementById('overall-percent').textContent = `${stats.pct}%`;
@@ -4303,6 +4656,8 @@ function renderOverall() {
   document.getElementById('overall-left').textContent = stats.left;
   document.getElementById('overall-total').textContent = stats.total;
   document.getElementById('overall-bar').style.width = `${stats.pct}%`;
+  renderExamCountdown(stats);
+  updateStreakUI();
 }
 
 function renderTabs() {
@@ -4331,9 +4686,40 @@ function renderTabs() {
   container.innerHTML = html;
 }
 
+function formatSubjectMetaPills(sub) {
+  const pills = [];
+  if (sub.isLab) pills.push('<span class="pill-lab">🧪 Practical Lab</span>');
+  if (sub.marks && sub.marks.total) {
+    const mTxt = (sub.marks.ext && sub.marks.int)
+      ? `${sub.marks.ext}+${sub.marks.int} = ${sub.marks.total} Marks`
+      : `${sub.marks.total} Marks`;
+    pills.push(`<span class="pill-marks">${escapeHtml(mTxt)}</span>`);
+  }
+  if (sub.credits) pills.push(`<span class="pill-credits">${escapeHtml(String(sub.credits))} Cr</span>`);
+  if (sub.ltp) pills.push(`<span class="pill-code">L-T-P: ${escapeHtml(sub.ltp)}</span>`);
+  return pills.length ? `<div class="sub-meta-pills">${pills.join('')}</div>` : '';
+}
+
 function renderOverview() {
   const subjects = getCurrentSubjects();
   const cfg = getCurrentYearConfig();
+  let totalMarks = 0;
+  let totalCredits = 0;
+  let labCount = 0;
+  subjects.forEach((sub) => {
+    if (sub.marks && sub.marks.total) totalMarks += Number(sub.marks.total) || 0;
+    if (sub.credits) totalCredits += Number(sub.credits) || 0;
+    if (sub.isLab) labCount++;
+  });
+  const theoryCount = subjects.length - labCount;
+  const summaryHtml = (totalMarks > 0 || totalCredits > 0)
+    ? `<div class="sem-summary-strip">
+         ${totalMarks > 0 ? `<span class="sem-summary-pill">📝 Total Marks: ${totalMarks}</span>` : ''}
+         ${totalCredits > 0 ? `<span class="sem-summary-pill">🎓 Total Credits: ${totalCredits}</span>` : ''}
+         <span class="sem-summary-pill">📘 Theory: ${theoryCount}${labCount > 0 ? ` • 🧪 Labs/Project: ${labCount}` : ''}</span>
+       </div>`
+    : '';
+
   let cards = '';
   subjects.forEach((sub) => {
     const s = getSubjectStats(sub);
@@ -4350,11 +4736,12 @@ function renderOverview() {
             }
           </div>
           <h2 class="sub-title">${escapeHtml(sub.name)}</h2>
+          ${formatSubjectMetaPills(sub)}
           ${
             sub.missingNotice
               ? `<p class="sub-meta" style="color:#b45309;margin-top:0.4rem;">${escapeHtml(sub.missingNotice)}</p>`
               : `
-                <p class="sub-meta">${unitCount} units • ${s.done} of ${s.total} topics done (${s.left} left)</p>
+                <p class="sub-meta">${unitCount} ${unitCount === 1 ? 'unit' : 'units'} • ${s.done} of ${s.total} topics done (${s.left} left)</p>
                 <div class="progress-track progress-track-sm">
                   <div class="progress-fill" style="width: ${s.pct}%"></div>
                 </div>
@@ -4378,7 +4765,7 @@ function renderOverview() {
     `
     : '';
 
-  return `<div class="overview-grid">${cards}</div>${sem2Banner}`;
+  return `${summaryHtml}<div class="overview-grid">${cards}</div>${sem2Banner}`;
 }
 
 function renderSubjectView(sub) {
@@ -4394,18 +4781,22 @@ function renderSubjectView(sub) {
             <span class="pill-cat">${escapeHtml(sub.category)}</span>
           </div>
           <h2 class="subject-h2">${escapeHtml(sub.name)}</h2>
+          ${formatSubjectMetaPills(sub)}
         </div>
-        ${
-          sub.missingNotice
-            ? ''
-            : `
-          <div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+          <button type="button" data-open-sub-info="${sub.id}" class="btn btn-outline">
+            📚 Books, COs &amp; Rules
+          </button>
+          ${
+            sub.missingNotice
+              ? ''
+              : `
             <button type="button" data-reset-subject="${sub.id}" class="btn btn-danger-soft">
               Reset Subject
             </button>
-          </div>
-        `
-        }
+          `
+          }
+        </div>
       </div>
   `;
 
@@ -4431,7 +4822,7 @@ function renderSubjectView(sub) {
 
     <div class="controls-bar">
       <div class="filter-group">
-        ${['all', 'pending', 'completed']
+        ${['all', 'pending', 'weak', 'revise', 'completed']
           .map(
             (m) => `
           <button type="button" data-filter="${m}" class="filter-btn ${filterMode === m ? 'active' : ''}">
@@ -4487,17 +4878,25 @@ function renderSubjectView(sub) {
       group.topics.forEach((topic, ti) => {
         const tid = getTopicId(unit.id, gi, ti);
         const isChecked = !!checkedMap[tid];
+        const tag = topicTags[tid] || '';
 
         if (filterMode === 'pending' && isChecked) return;
         if (filterMode === 'completed' && !isChecked) return;
+        if (filterMode === 'weak' && tag !== 'weak') return;
+        if (filterMode === 'revise' && tag !== 'revise') return;
         if (query && !topic.toLowerCase().includes(query) && !group.name.toLowerCase().includes(query)) return;
 
         visibleTopicCount++;
+        const tagLabel = tag === 'weak' ? '🔴 Weak' : tag === 'revise' ? '🟡 Revise' : '+ Tag';
+        const tagCls = tag === 'weak' ? 'tag-weak' : tag === 'revise' ? 'tag-revise' : '';
         topicsHtml += `
-          <label class="topic-row">
-            <input type="checkbox" data-topic-id="${tid}" ${isChecked ? 'checked' : ''} />
-            <span>${escapeHtml(topic)}</span>
-          </label>
+          <div class="topic-item-wrap">
+            <label class="topic-row">
+              <input type="checkbox" data-topic-id="${tid}" ${isChecked ? 'checked' : ''} />
+              <span>${escapeHtml(topic)}</span>
+            </label>
+            <button type="button" data-cycle-tag="${tid}" class="btn-topic-tag ${tagCls}" title="Mark as Revise or Weak">${tagLabel}</button>
+          </div>
         `;
       });
 
@@ -4648,7 +5047,110 @@ document.getElementById('subject-tabs').addEventListener('click', (e) => {
   render();
 });
 
+function openSubjectInfoModal(subId) {
+  const sub = getCurrentSubjects().find((s) => s.id === subId);
+  if (!sub) return;
+  const modal = document.getElementById('subject-info-modal');
+  const titleEl = document.getElementById('sub-info-title');
+  const subTitleEl = document.getElementById('sub-info-subtitle');
+  const bodyEl = document.getElementById('sub-info-body');
+  if (!modal || !bodyEl) return;
+
+  titleEl.textContent = sub.name;
+  subTitleEl.textContent = `${sub.code || ''} • ${sub.category || ''}`;
+
+  let html = '';
+  if (sub.marks || sub.credits || sub.ltp) {
+    const m = sub.marks || {};
+    html += `
+      <div class="info-section-box">
+        <div class="info-section-title">📊 Marks &amp; Credit Breakup</div>
+        <div class="sub-meta-pills" style="margin:0;">
+          ${m.ext ? `<span class="pill-marks">External: ${m.ext}</span>` : ''}
+          ${m.int ? `<span class="pill-marks">Internal: ${m.int}</span>` : ''}
+          ${m.total ? `<span class="pill-marks">Total: ${m.total} Marks</span>` : ''}
+          ${sub.credits ? `<span class="pill-credits">Credits: ${sub.credits}</span>` : ''}
+          ${sub.ltp ? `<span class="pill-code">L-T-P: ${escapeHtml(sub.ltp)}</span>` : ''}
+        </div>
+      </div>
+    `;
+  }
+  if (Array.isArray(sub.cos) && sub.cos.length) {
+    html += `
+      <div class="info-section-box">
+        <div class="info-section-title">🎯 Course Outcomes (COs)</div>
+        <ul class="info-list">${sub.cos.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+      </div>
+    `;
+  }
+  if (Array.isArray(sub.books) && sub.books.length) {
+    html += `
+      <div class="info-section-box">
+        <div class="info-section-title">📚 Recommended Reference Books</div>
+        <ol class="info-list">${sub.books.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ol>
+      </div>
+    `;
+  }
+  html += `
+    <div class="info-section-box" style="margin-bottom:0;">
+      <div class="info-section-title">📌 RMLAU Exam Pattern &amp; Attendance Rules</div>
+      <ul class="info-list">
+        <li><strong>External Exam:</strong> 75 Marks (2 hours, Subjective) | <strong>Internal:</strong> 25 Marks (15 Sessional + 5 Assignment + 5 Presentation/Quiz/GD).</li>
+        <li><strong>Attendance:</strong> Minimum 75% overall attendance and 60% in each theory/practical subject required for semester exams.</li>
+        <li><strong>NEP Credits:</strong> 40 Credits (1st Year Certificate) • 80 Credits (2nd Year Diploma) • 120 Credits (3-Year BCA Degree).</li>
+      </ul>
+    </div>
+  `;
+  bodyEl.innerHTML = html;
+  modal.classList.add('open');
+}
+
+document.getElementById('sub-info-close')?.addEventListener('click', () => {
+  document.getElementById('subject-info-modal').classList.remove('open');
+});
+document.getElementById('subject-info-modal')?.addEventListener('click', (e) => {
+  if (e.target.id === 'subject-info-modal') {
+    document.getElementById('subject-info-modal').classList.remove('open');
+  }
+});
+
+document.getElementById('exam-date-input')?.addEventListener('change', (e) => {
+  const cfg = getCurrentYearConfig();
+  const val = e.target.value;
+  if (val) examDates[cfg.id] = val;
+  else delete examDates[cfg.id];
+  saveState();
+  renderOverall();
+  showToast(val ? 'Exam date saved!' : 'Exam date cleared');
+});
+
+document.getElementById('btn-clear-exam-date')?.addEventListener('click', () => {
+  const cfg = getCurrentYearConfig();
+  delete examDates[cfg.id];
+  saveState();
+  renderOverall();
+  showToast('Exam date cleared');
+});
+
 document.getElementById('main-content').addEventListener('click', (e) => {
+  const infoBtn = e.target.closest('[data-open-sub-info]');
+  if (infoBtn) {
+    openSubjectInfoModal(infoBtn.getAttribute('data-open-sub-info'));
+    return;
+  }
+
+  const tagBtn = e.target.closest('[data-cycle-tag]');
+  if (tagBtn) {
+    const tid = tagBtn.getAttribute('data-cycle-tag');
+    const cur = topicTags[tid] || '';
+    if (!cur) topicTags[tid] = 'revise';
+    else if (cur === 'revise') topicTags[tid] = 'weak';
+    else delete topicTags[tid];
+    saveState();
+    render();
+    return;
+  }
+
   const openSub = e.target.closest('[data-open-subject]');
   if (openSub) {
     activeTab = openSub.getAttribute('data-open-subject');
@@ -4791,6 +5293,7 @@ document.getElementById('main-content').addEventListener('change', (e) => {
   const tid = cb.getAttribute('data-topic-id');
   if (cb.checked) {
     checkedMap[tid] = true;
+    recordStudyActivity();
     if (!currentUser) {
       guestTickCount++;
       if (guestTickCount >= 3 && !promptDismissedThisSession) {
@@ -5046,44 +5549,6 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     return;
   }
 
-  if (e.target.closest('#btn-toggle-key-box')) {
-    const kb = document.getElementById('admin-key-box');
-    if (kb) kb.classList.toggle('hidden');
-    return;
-  }
-
-  if (e.target.closest('#btn-save-gemini-key')) {
-    const keyInput = document.getElementById('add-gemini-key');
-    const statusEl = document.getElementById('add-parse-status');
-    const k = keyInput ? keyInput.value.trim() : '';
-    if (!k) { statusEl.textContent = 'Pehle Gemini API key paste karo.'; return; }
-    cachedAdminGeminiKey = k;
-    try { localStorage.setItem(GEMINI_KEY_STORAGE, k); } catch (err) {}
-    if (fbDb && canAdminAddSyllabus(currentUser)) {
-      fbDb.collection('admin_config').doc('secrets').set({ geminiApiKey: k, updatedAt: new Date().toISOString() }, { merge: true })
-        .then(() => {
-          document.getElementById('admin-key-box')?.classList.add('hidden');
-          document.getElementById('btn-toggle-key-box').textContent = '🔑 AI Key Saved';
-          statusEl.textContent = 'Gemini API Key securely saved! Ab seedha "Gemini AI Detect" use kar sakte ho.';
-          showToast('API Key saved!');
-        })
-        .catch(() => {
-          document.getElementById('admin-key-box')?.classList.add('hidden');
-          statusEl.textContent = 'API Key saved in this browser!';
-        });
-    }
-    return;
-  }
-
-  if (e.target.closest('#btn-clear-pdf-file')) {
-    selectedPdfFile = null;
-    pendingParsedSubjects = null;
-    pendingDetectedMeta = null;
-    pendingMatchReport = null;
-    renderAdminAddSyllabus();
-    return;
-  }
-
   if (e.target.closest('#btn-cancel-preview')) {
     pendingParsedSubjects = null;
     pendingDetectedMeta = null;
@@ -5095,109 +5560,80 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     return;
   }
 
-  const startPdfScan = (useAi) => {
+  if (e.target.closest('#btn-clear-paste-text')) {
+    const ta = document.getElementById('smart-paste-text');
+    if (ta) ta.value = '';
+    const st = document.getElementById('add-parse-status');
+    if (st) st.textContent = '';
+    return;
+  }
+
+  if (e.target.closest('#btn-read-pdf-free')) {
     const fileInput = document.getElementById('add-pdf-file');
     const statusEl = document.getElementById('add-parse-status');
     const progWrap = document.getElementById('add-scan-progress');
     const progText = document.getElementById('add-scan-progress-text');
     const progFill = document.getElementById('add-scan-progress-fill');
-    const previewWrap = document.getElementById('add-preview-wrap');
-    const btnFree = document.getElementById('btn-read-pdf-free');
-    const btnAi = document.getElementById('btn-read-pdf-ai');
-
-    const file = selectedPdfFile || (fileInput && fileInput.files && fileInput.files[0]);
+    const ta = document.getElementById('smart-paste-text');
+    const file = fileInput && fileInput.files && fileInput.files[0];
     if (!file) {
       statusEl.className = 'sync-error';
       statusEl.textContent = 'Pehle ek PDF file select karo.';
       return;
     }
-
-    const apiKey = (document.getElementById('add-gemini-key')?.value || '').trim() || cachedAdminGeminiKey;
-    if (useAi && !apiKey) {
-      document.getElementById('admin-key-box')?.classList.remove('hidden');
-      statusEl.className = 'sync-error';
-      statusEl.textContent = 'Pehle upar "Set Gemini Key" me apni key daal kar Save karo.';
-      return;
-    }
-
-    // Clear old preview immediately so user knows fresh scan is running
-    pendingParsedSubjects = null;
-    pendingDetectedMeta = null;
-    if (previewWrap) previewWrap.classList.add('hidden');
+    if (progWrap) progWrap.classList.remove('hidden');
+    if (progFill) progFill.style.width = '40%';
+    if (progText) progText.textContent = 'Reading text from PDF...';
     statusEl.className = 'unit-sub';
     statusEl.textContent = '';
-
-    const setProg = (pct, msg) => {
-      if (progWrap) progWrap.classList.remove('hidden');
-      if (progFill) progFill.style.width = `${pct}%`;
-      if (progText) progText.textContent = msg;
-    };
-
-    if (btnFree) btnFree.disabled = true;
-    if (btnAi) btnAi.disabled = true;
-    setProg(20, 'Opening PDF & reading pages...');
-
-    const subName = (document.getElementById('add-subject-name')?.value || '').trim();
-
     extractPdfTextClient(file)
       .then((txt) => {
+        if (progWrap) progWrap.classList.add('hidden');
         if (!txt || !txt.trim()) {
-          throw new Error('PDF me readable text nahi mila (agar scanned photo PDF hai to browser read nahi kar payega).');
+          statusEl.className = 'sync-error';
+          statusEl.textContent = 'PDF me selectable text nahi mila (scanned photo PDF hai).';
+          return;
         }
-        if (useAi) {
-          setProg(65, 'Gemini AI reading & structuring Units, Chapters & Topics...');
-          return parseWithGeminiApi(apiKey, txt).then((res) => {
-            const subs = Array.isArray(res) ? res : (res.subjects || []);
-            if (!subs.length) throw new Error('Gemini AI ko is PDF me subjects nahi mile.');
-            return {
-              subs,
-              meta: {
-                courseName: (!Array.isArray(res) && res.courseName) || '',
-                yearLabel: (!Array.isArray(res) && res.yearLabel) || ''
-              }
-            };
-          });
-        } else {
-          setProg(70, 'Extracting Units, Chapters & Topics...');
-          const subs = parsePlainTextSyllabus(txt, subName);
-          if (!subs.length) throw new Error('Free scan se Units/Topics nahi mile. "Gemini AI Detect" try karo.');
-          return {
-            subs,
-            meta: detectCourseAndYearFromText(txt)
-          };
-        }
-      })
-      .then(({ subs, meta }) => {
-        setProg(100, 'Done!');
-        pendingParsedSubjects = subs;
-        pendingMatchReport = analyzeMatchesForScan(subs, meta);
-        pendingDetectedMeta = {
-          courseName: meta.courseName || (pendingMatchReport.matchedCourse ? pendingMatchReport.matchedCourse.name : ''),
-          yearLabel: meta.yearLabel || (pendingMatchReport.matchedYear ? pendingMatchReport.matchedYear.label : '')
-        };
-        renderAdminAddSyllabus();
-        const newSt = document.getElementById('add-parse-status');
-        if (newSt) {
-          newSt.className = 'unit-sub';
-          newSt.textContent = `${useAi ? 'Gemini AI' : 'Auto-Detect'} complete! ${subs.length} subject(s) ready.`;
-        }
+        if (ta) ta.value = txt.trim();
+        statusEl.className = 'unit-sub';
+        statusEl.textContent = 'PDF text box me load ho gaya! Jo extra lines hon unhe delete karke "Parse & Preview Units" dabao.';
       })
       .catch((err) => {
         if (progWrap) progWrap.classList.add('hidden');
-        if (btnFree) btnFree.disabled = false;
-        if (btnAi) btnAi.disabled = false;
         statusEl.className = 'sync-error';
-        statusEl.textContent = `Error: ${err.message || 'Scan failed. Internet ya API key check karo.'}`;
+        statusEl.textContent = `Error: ${err.message || 'Could not read PDF'}`;
       });
-  };
-
-  if (e.target.closest('#btn-read-pdf-ai')) {
-    startPdfScan(true);
     return;
   }
 
-  if (e.target.closest('#btn-read-pdf-free')) {
-    startPdfScan(false);
+  if (e.target.closest('#btn-parse-pasted-text')) {
+    const rawTxt = (document.getElementById('smart-paste-text')?.value || '').trim();
+    const subName = (document.getElementById('add-subject-name')?.value || '').trim();
+    const statusEl = document.getElementById('add-parse-status');
+    if (!rawTxt) {
+      statusEl.className = 'sync-error';
+      statusEl.textContent = 'Pehle syllabus text paste karo.';
+      return;
+    }
+    const subs = parsePlainTextSyllabus(rawTxt, subName);
+    if (!subs.length) {
+      statusEl.className = 'sync-error';
+      statusEl.textContent = 'Units/Topics nahi mile. Ensure lines me "Unit I", "Unit II" jaisi headings hon.';
+      return;
+    }
+    const meta = detectCourseAndYearFromText(rawTxt);
+    pendingParsedSubjects = subs;
+    pendingMatchReport = analyzeMatchesForScan(subs, meta);
+    pendingDetectedMeta = {
+      courseName: meta.courseName || (pendingMatchReport.matchedCourse ? pendingMatchReport.matchedCourse.name : ''),
+      yearLabel: meta.yearLabel || (pendingMatchReport.matchedYear ? pendingMatchReport.matchedYear.label : '')
+    };
+    renderAdminAddSyllabus();
+    const newSt = document.getElementById('add-parse-status');
+    if (newSt) {
+      newSt.className = 'unit-sub';
+      newSt.textContent = `Parsed successfully! ${subs[0].units.length} unit(s) ready — niche Step 2 & 3 me confirm karke Save karo.`;
+    }
     return;
   }
 
@@ -5341,13 +5777,6 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     return;
   }
 
-  if (e.target.closest('#btn-cancel-edit-syl')) {
-    editingCourseMeta = null;
-    pendingParsedSubjects = null;
-    renderAdminAddSyllabus();
-    return;
-  }
-
   const prevBtn = e.target.closest('[data-preview-course]');
   if (prevBtn && canAdminAddSyllabus(currentUser)) {
     const cId = prevBtn.getAttribute('data-preview-course');
@@ -5373,6 +5802,38 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     document.querySelectorAll('[data-edit-sub-code]').forEach((inp) => {
       const si = parseInt(inp.getAttribute('data-edit-sub-code'), 10);
       if (editingSubjectsDraft[si]) editingSubjectsDraft[si].code = inp.value.trim();
+    });
+    document.querySelectorAll('[data-edit-sub-total]').forEach((inp) => {
+      const si = parseInt(inp.getAttribute('data-edit-sub-total'), 10);
+      if (!editingSubjectsDraft[si]) return;
+      const extVal = parseInt(document.querySelector(`[data-edit-sub-ext="${si}"]`)?.value, 10) || 0;
+      const intVal = parseInt(document.querySelector(`[data-edit-sub-int="${si}"]`)?.value, 10) || 0;
+      const totVal = parseInt(inp.value, 10) || (extVal + intVal);
+      if (totVal > 0) editingSubjectsDraft[si].marks = { ext: extVal, int: intVal, total: totVal };
+      else delete editingSubjectsDraft[si].marks;
+      const crVal = parseInt(document.querySelector(`[data-edit-sub-credits="${si}"]`)?.value, 10) || 0;
+      if (crVal > 0) editingSubjectsDraft[si].credits = crVal;
+      else delete editingSubjectsDraft[si].credits;
+      const ltpVal = (document.querySelector(`[data-edit-sub-ltp="${si}"]`)?.value || '').trim();
+      if (ltpVal) editingSubjectsDraft[si].ltp = ltpVal;
+      else delete editingSubjectsDraft[si].ltp;
+      const isLab = !!document.querySelector(`[data-edit-sub-lab="${si}"]`)?.checked;
+      if (isLab) editingSubjectsDraft[si].isLab = true;
+      else delete editingSubjectsDraft[si].isLab;
+    });
+    document.querySelectorAll('[data-edit-sub-books]').forEach((ta) => {
+      const si = parseInt(ta.getAttribute('data-edit-sub-books'), 10);
+      if (!editingSubjectsDraft[si]) return;
+      const books = ta.value.split(/\r?\n/).map((b) => b.trim()).filter(Boolean);
+      if (books.length) editingSubjectsDraft[si].books = books;
+      else delete editingSubjectsDraft[si].books;
+    });
+    document.querySelectorAll('[data-edit-sub-cos]').forEach((ta) => {
+      const si = parseInt(ta.getAttribute('data-edit-sub-cos'), 10);
+      if (!editingSubjectsDraft[si]) return;
+      const cos = ta.value.split(/\r?\n/).map((c) => c.trim()).filter(Boolean);
+      if (cos.length) editingSubjectsDraft[si].cos = cos;
+      else delete editingSubjectsDraft[si].cos;
     });
     document.querySelectorAll('[data-edit-sub-pending]').forEach((cb) => {
       const si = parseInt(cb.getAttribute('data-edit-sub-pending'), 10);
@@ -5409,53 +5870,106 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     return;
   }
 
-  if (e.target.closest('#btn-save-manual-subject') && fbDb && canAdminAddSyllabus(currentUser)) {
+  if (e.target.closest('#btn-man-add-unit')) {
+    const wrap = document.getElementById('man-units-container');
+    if (!wrap) return;
+    const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+    const idx = wrap.querySelectorAll('.man-unit-block').length;
+    const label = `UNIT-${roman[idx] || (idx + 1)}`;
+    const div = document.createElement('div');
+    div.className = 'man-unit-block';
+    div.style.cssText = 'padding:0.65rem;border:1px solid #cbd5e1;border-radius:0.55rem;margin-bottom:0.55rem;';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+        <strong style="font-size:0.78rem;color:#4f46e5;">${label}</strong>
+        <button type="button" data-remove-man-unit="1" class="btn btn-danger-soft" style="padding:0.15rem 0.45rem;font-size:0.7rem;">Remove</button>
+      </div>
+      <div class="add-syl-grid" style="margin-top:0;">
+        <div>
+          <label class="add-syl-label">Unit Title *</label>
+          <input class="add-syl-input man-unit-title" value="${label}" placeholder="e.g. ${label} — Title" />
+        </div>
+        <div>
+          <label class="add-syl-label">Chapter / Group Name</label>
+          <input class="add-syl-input man-chap-name" value="Core Topics" placeholder="e.g. Core Topics" />
+        </div>
+      </div>
+      <div style="margin-top:0.45rem;">
+        <label class="add-syl-label">Topics (har line me ek topic likho)</label>
+        <textarea class="add-syl-textarea man-topics" style="min-height:85px;" placeholder="Topic 1&#10;Topic 2"></textarea>
+      </div>
+    `;
+    wrap.appendChild(div);
+    return;
+  }
+
+  const rmManUnit = e.target.closest('[data-remove-man-unit]');
+  if (rmManUnit) {
+    rmManUnit.closest('.man-unit-block')?.remove();
+    return;
+  }
+
+  const saveManualBtn = e.target.closest('#btn-save-manual-subject, #btn-save-manual-draft');
+  if (saveManualBtn && fbDb && canAdminAddSyllabus(currentUser)) {
+    const saveAsDraft = saveManualBtn.id === 'btn-save-manual-draft';
     const targetVal = document.getElementById('man-target-select')?.value || '';
     const subName = (document.getElementById('man-sub-name')?.value || '').trim();
     const subShort = (document.getElementById('man-sub-short')?.value || '').trim() || subName.replace(/^\d+\.\s*/, '').slice(0, 22);
     const subCode = (document.getElementById('man-sub-code')?.value || '').trim();
     const subCat = (document.getElementById('man-sub-cat')?.value || '').trim() || 'Core';
-    const unitTitle = (document.getElementById('man-unit-title')?.value || '').trim() || 'UNIT-I';
-    const chapName = (document.getElementById('man-chap-name')?.value || '').trim() || 'Topics';
+    const isLab = !!document.getElementById('man-is-lab')?.checked;
+    const extVal = parseInt(document.getElementById('man-ext-marks')?.value, 10) || 0;
+    const intVal = parseInt(document.getElementById('man-int-marks')?.value, 10) || 0;
+    const totVal = parseInt(document.getElementById('man-tot-marks')?.value, 10) || (extVal + intVal);
+    const crVal = parseInt(document.getElementById('man-credits')?.value, 10) || 0;
+    const ltpVal = (document.getElementById('man-ltp')?.value || '').trim();
+    const booksArr = (document.getElementById('man-books')?.value || '').split(/\r?\n/).map((b) => b.trim()).filter(Boolean);
+    const cosArr = (document.getElementById('man-cos')?.value || '').split(/\r?\n/).map((c) => c.trim()).filter(Boolean);
     const isPending = !!document.getElementById('man-pending-check')?.checked;
     const pendingMsg = (document.getElementById('man-pending-msg')?.value || '').trim() || 'Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released.';
-    const rawTopics = (document.getElementById('man-topics')?.value || '')
-      .split(/\r?\n/)
-      .map((t) => t.trim())
-      .filter(Boolean);
     if (!subName) {
       showToast('Enter Subject Full Name!');
       return;
     }
-    if (!isPending && rawTopics.length === 0) {
-      showToast('Enter at least 1 topic (or tick "Mark as Syllabus Pending")!');
-      return;
-    }
     const newId = `man_${Date.now().toString(36)}`;
-    const newSubject = isPending
-      ? {
-          id: newId,
-          shortName: subShort,
-          name: subName,
-          code: subCode,
-          category: subCat,
-          missingNotice: pendingMsg,
-          units: []
+    const unitsList = [];
+    if (!isPending) {
+      document.querySelectorAll('#man-units-container .man-unit-block').forEach((blk, idx) => {
+        const uTitle = (blk.querySelector('.man-unit-title')?.value || '').trim() || `UNIT-${idx + 1}`;
+        const cName = (blk.querySelector('.man-chap-name')?.value || '').trim() || 'Core Topics';
+        const topics = (blk.querySelector('.man-topics')?.value || '')
+          .split(/\r?\n/)
+          .map((t) => t.trim())
+          .filter(Boolean);
+        if (topics.length > 0) {
+          unitsList.push({
+            id: `${newId}_u${idx + 1}`,
+            title: uTitle,
+            groups: [{ name: cName, topics }]
+          });
         }
-      : {
-          id: newId,
-          shortName: subShort,
-          name: subName,
-          code: subCode,
-          category: subCat,
-          units: [
-            {
-              id: `${newId}_u1`,
-              title: unitTitle,
-              groups: [{ name: chapName, topics: rawTopics }]
-            }
-          ]
-        };
+      });
+      if (unitsList.length === 0) {
+        showToast('Enter at least 1 topic in a Unit (or tick "Mark as Syllabus Pending")!');
+        return;
+      }
+    }
+    const newSubject = {
+      id: newId,
+      shortName: subShort,
+      name: subName,
+      code: subCode,
+      category: subCat,
+      units: unitsList
+    };
+    if (isPending) newSubject.missingNotice = pendingMsg;
+    if (isLab) newSubject.isLab = true;
+    if (totVal > 0) newSubject.marks = { ext: extVal, int: intVal, total: totVal };
+    if (crVal > 0) newSubject.credits = crVal;
+    if (ltpVal) newSubject.ltp = ltpVal;
+    if (booksArr.length) newSubject.books = booksArr;
+    if (cosArr.length) newSubject.cos = cosArr;
+
     let courseId, yearId, cName, cFullName, yLabel, yObj, cObj;
     if (targetVal === '__new__') {
       cName = (document.getElementById('man-new-course-name')?.value || '').trim();
@@ -5487,7 +6001,7 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
         shortLabel: (existingYr && existingYr.shortLabel) || shortYr,
         semLabel: `${cName} ${yLabel}`,
         subjects: existingYr ? [...(existingYr.subjects || []), newSubject] : [newSubject],
-        isDraft: false,
+        isDraft: saveAsDraft,
         sem2ComingSoon: false
       };
     } else {
@@ -5503,6 +6017,7 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
       cFullName = cObj.fullName || cObj.name;
       yLabel = existingYr.label;
       yObj = { ...existingYr, subjects: [...(existingYr.subjects || []), newSubject] };
+      if (saveAsDraft) yObj.isDraft = true;
     }
     const updatedYears = cObj ? { ...cObj.years, [yearId]: yObj } : { [yearId]: yObj };
     const defaultYr = (cObj && cObj.defaultYear && updatedYears[cObj.defaultYear]) ? cObj.defaultYear : yearId;
@@ -5529,10 +6044,19 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
         COURSES[courseId].years[yearId] = yObj;
         COURSES[courseId].hasCustomDoc = true;
       }
-      updateYearUI();
-      render();
-      renderAdminAddSyllabus();
-      showToast(`"${subShort}" added to ${cName} — ${yLabel}!`);
+      if (saveAsDraft) {
+        previewDraftState = { courseId, yearId };
+        activeTab = 'overview';
+        document.getElementById('admin-modal').classList.remove('open');
+        updateYearUI();
+        render();
+        showToast(`"${subShort}" saved in Draft Preview!`);
+      } else {
+        updateYearUI();
+        render();
+        renderAdminAddSyllabus();
+        showToast(`"${subShort}" added to ${cName} — ${yLabel}!`);
+      }
     }).catch((err) => showToast(err.message || 'Save failed'));
     return;
   }
