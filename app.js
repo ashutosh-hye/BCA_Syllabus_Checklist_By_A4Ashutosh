@@ -1915,20 +1915,43 @@ let editingCourseMeta = null;
 let editingSubjectsDraft = null;
 let expandedEditSubIdx = null;
 
+const SEMESTER_PROMOTION_MAP = {
+  bca_y1: 'bca_y1_s2',
+  year1: 'bca_y1_s2'
+};
+
+function getPromotedYearId(courseId, yearId) {
+  const cObj = COURSES[courseId];
+  if (!cObj || !cObj.years) return null;
+  const yrs = cObj.years;
+  if (yearId && yrs[yearId]) return yearId;
+  const mapped = SEMESTER_PROMOTION_MAP[yearId];
+  if (mapped && yrs[mapped]) return mapped;
+  const keys = Object.keys(yrs);
+  return yrs[cObj.defaultYear] ? cObj.defaultYear : (keys[0] || null);
+}
+
 function normalizeCourseYear(course, year) {
-  if (year === 'year1') return { course: 'bca', year: 'bca_y1' };
-  if (year === 'year2') return { course: 'bca', year: 'bca_y2' };
-  if (course && COURSES[course]) {
-    const yrs = COURSES[course].years;
-    if (year && yrs[year]) return { course, year };
-    return { course, year: COURSES[course].defaultYear };
+  let c = course;
+  let y = year;
+  if (y === 'year1') { c = 'bca'; y = 'bca_y1'; }
+  if (y === 'year2') { c = 'bca'; y = 'bca_y2'; }
+  if (c && COURSES[c]) {
+    const targetYr = getPromotedYearId(c, y);
+    if (targetYr) return { course: c, year: targetYr };
   }
   for (const [cId, cObj] of Object.entries(COURSES)) {
-    if (year && cObj.years[year]) {
-      return { course: cId, year };
+    if (y && cObj.years[y]) {
+      return { course: cId, year: y };
     }
   }
-  return { course: 'bca', year: 'bca_y2' };
+  const mapped = SEMESTER_PROMOTION_MAP[y];
+  if (mapped) {
+    for (const [cId, cObj] of Object.entries(COURSES)) {
+      if (cObj.years[mapped]) return { course: cId, year: mapped };
+    }
+  }
+  return { course: 'bca', year: getPromotedYearId('bca', 'bca_y2') || 'bca_y2' };
 }
 
 
@@ -2691,8 +2714,12 @@ function initFirebase() {
         });
         if (changed) {
           if (COURSES[selectedCourse] && COURSES[selectedCourse].years && !COURSES[selectedCourse].years[selectedYear]) {
-            const firstKey = Object.keys(COURSES[selectedCourse].years)[0];
-            if (firstKey) selectedYear = firstKey;
+            const nextYr = getPromotedYearId(selectedCourse, selectedYear);
+            if (nextYr && nextYr !== selectedYear) {
+              selectedYear = nextYr;
+              saveLocalState();
+              if (currentUser && fbDb) pushToCloud();
+            }
           }
           updateYearUI();
           render();
@@ -3759,6 +3786,20 @@ function renderAdminAddSyllabus() {
     </div>
 
     <div class="add-syl-card">
+      <div class="admin-user-card" style="margin-bottom:0.75rem;padding:0.75rem;">
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;">Promote / Move Students to Next Semester</div>
+        <div class="unit-sub" style="margin-bottom:0.55rem;">Saare students ko ek semester se agle semester me forward karne ke liye (login &amp; profile safe rahega).</div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+          <select id="promote-from-year" class="add-syl-input" style="flex:1;min-width:150px;">
+            <option value="bca_y1">From: 1st Year (Semester I) [old/deleted]</option>
+            ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(yid)}">From: ${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
+          </select>
+          <select id="promote-to-year" class="add-syl-input" style="flex:1;min-width:150px;">
+            ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(cid)}|${escapeHtml(yid)}" ${yid === 'bca_y1_s2' ? 'selected' : ''}>To: ${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
+          </select>
+          <button type="button" id="btn-promote-students" class="btn btn-primary" style="padding:0.42rem 0.85rem;font-size:0.8rem;">Promote Students</button>
+        </div>
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
         <div style="font-weight:700;font-size:0.95rem;">Manage Courses &amp; Edit Any Subject/Unit</div>
         <button type="button" id="btn-sync-all-progress" class="btn btn-outline" style="padding:0.25rem 0.65rem;font-size:0.75rem;">Sync &amp; Clean Progress</button>
@@ -5136,6 +5177,42 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     return;
   }
 
+  if (e.target.closest('#btn-promote-students') && fbDb && canAdminAddSyllabus(currentUser)) {
+    const fromYr = document.getElementById('promote-from-year')?.value || '';
+    const toVal = document.getElementById('promote-to-year')?.value || '';
+    if (!fromYr || !toVal.includes('|')) return;
+    const [toCourse, toYear] = toVal.split('|');
+    if (fromYr === toYear) {
+      showToast('From and To semester cannot be the same');
+      return;
+    }
+    const targetLabel = COURSES[toCourse]?.years?.[toYear]?.label || toYear;
+    openModal(
+      'Promote Students Forward?',
+      `All students currently on "${fromYr}" will be moved to "${targetLabel}". Their logins and profiles remain safe.`,
+      () => {
+        fbDb.collection('users').get().then((snap) => {
+          const updates = [];
+          snap.forEach((doc) => {
+            const u = doc.data() || {};
+            const rawYr = u.selectedYear === 'year1' ? 'bca_y1' : (u.selectedYear === 'year2' ? 'bca_y2' : u.selectedYear);
+            if (rawYr === fromYr) {
+              const payload = computePayloadForStudentMap({ ...u, selectedCourse: toCourse, selectedYear: toYear }, u.checkedMap || {});
+              payload.selectedCourse = toCourse;
+              payload.selectedYear = toYear;
+              updates.push(fbDb.collection('users').doc(doc.id).update(payload).catch(() => {}));
+            }
+          });
+          Promise.all(updates).then(() => {
+            showToast(updates.length > 0 ? `Promoted ${updates.length} student(s) to ${targetLabel}!` : `No students found on "${fromYr}".`);
+            if (document.getElementById('leaderboard-modal')?.classList.contains('open')) loadLeaderboard(false);
+          });
+        }).catch((err) => showToast(err.message || 'Promote failed'));
+      }
+    );
+    return;
+  }
+
   if (e.target.closest('#btn-sync-all-progress') && fbDb && canAdminAddSyllabus(currentUser)) {
     openModal(
       'Sync & Clean All Student Progress?',
@@ -5321,7 +5398,9 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
             previewDraftState = null;
           }
           if (selectedCourse === cId && selectedYear === yId && remainingKeys.length > 0) {
-            selectedYear = remainingKeys[0];
+            const mapped = SEMESTER_PROMOTION_MAP[yId];
+            selectedYear = (mapped && remaining[mapped]) ? mapped : remainingKeys[0];
+            saveLocalState();
           }
           updateYearUI();
           render();
