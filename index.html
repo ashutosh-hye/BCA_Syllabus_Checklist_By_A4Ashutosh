@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
 
-  <link rel="stylesheet" href="style.css?v=52" />
+  <link rel="stylesheet" href="style.css?v=50" />
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
@@ -103,10 +103,12 @@
           <div id="overall-bar" class="progress-fill" style="width: 0%"></div>
         </div>
         <div id="exam-countdown-bar" class="exam-countdown-bar">
-          <span id="exam-countdown-text" class="exam-countdown-text">Exam date not set</span>
+          <div id="exam-countdown-text" class="exam-countdown-text">
+            📅 Set your exam date to see your daily topic target.
+          </div>
           <div class="exam-countdown-actions">
             <input id="exam-date-input" type="date" class="exam-date-input" aria-label="Exam Start Date" />
-            <button id="btn-clear-exam-date" type="button" class="exam-clear-btn hidden">Clear</button>
+            <button id="btn-clear-exam-date" type="button" class="btn btn-muted hidden" style="padding:0.22rem 0.5rem;font-size:0.72rem;">Clear</button>
           </div>
         </div>
       </div>
@@ -278,6 +280,6 @@
   <!-- Toast -->
   <div id="toast" class="toast"></div>
 
-  <script src="app.js?v=52"></script>
+  <script src="app.js?v=50"></script>
 </body>
 </html>
