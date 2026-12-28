@@ -3745,6 +3745,7 @@ function renderAdminAddSyllabus() {
             <label class="add-syl-label">Select Course &amp; Semester</label>
             <select id="man-target-select" class="add-syl-input">
               ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(cid)}::${escapeHtml(yid)}">${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
+              <option value="__new__">+ Create New Course / Year / Semester</option>
             </select>
           </div>
           <div>
@@ -3766,6 +3767,16 @@ function renderAdminAddSyllabus() {
           <div>
             <label class="add-syl-label">Unit Title *</label>
             <input id="man-unit-title" class="add-syl-input" value="UNIT-I" placeholder="e.g. UNIT-I — Introduction" />
+          </div>
+        </div>
+        <div id="man-new-year-fields" class="add-syl-grid hidden" style="margin-top:0.55rem;padding:0.6rem;border:1px dashed #6366f1;border-radius:0.5rem;">
+          <div>
+            <label class="add-syl-label">Course Name * (e.g. BCA, BBA, DU B.Com)</label>
+            <input id="man-new-course-name" class="add-syl-input" value="BCA" placeholder="e.g. BCA" />
+          </div>
+          <div>
+            <label class="add-syl-label">New Year / Semester Name *</label>
+            <input id="man-new-year-label" class="add-syl-input" placeholder="e.g. 1st Year (Semester II)" />
           </div>
         </div>
         <div style="margin-top:0.55rem;">
@@ -3908,6 +3919,13 @@ function renderAdminAddSyllabus() {
       const opening = manBody.classList.contains('hidden');
       manBody.classList.toggle('hidden');
       if (manArrow) manArrow.textContent = opening ? '▲' : '▼';
+    });
+  }
+  const manTargetSel = document.getElementById('man-target-select');
+  const manNewFields = document.getElementById('man-new-year-fields');
+  if (manTargetSel && manNewFields) {
+    manTargetSel.addEventListener('change', () => {
+      manNewFields.classList.toggle('hidden', manTargetSel.value !== '__new__');
     });
   }
   const togglePromoteBtn = document.getElementById('btn-toggle-promote-box');
@@ -5316,10 +5334,6 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
       .split(/\r?\n/)
       .map((t) => t.trim())
       .filter(Boolean);
-    if (!targetVal.includes('::')) {
-      showToast('Select a Course & Semester first!');
-      return;
-    }
     if (!subName) {
       showToast('Enter Subject Full Name!');
       return;
@@ -5328,10 +5342,6 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
       showToast('Enter at least 1 topic (one per line)!');
       return;
     }
-    const [courseId, yearId] = targetVal.split('::');
-    const cObj = COURSES[courseId];
-    const yObj = cObj && cObj.years && cObj.years[yearId];
-    if (!cObj || !yObj) return;
     const newId = `man_${Date.now().toString(36)}`;
     const newSubject = {
       id: newId,
@@ -5347,22 +5357,83 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
         }
       ]
     };
-    const nextSubjects = [...(yObj.subjects || []), newSubject];
-    const updatedYear = { ...yObj, subjects: nextSubjects };
-    const updatedYears = { ...cObj.years, [yearId]: updatedYear };
+    let courseId, yearId, cName, cFullName, yLabel, yObj, cObj;
+    if (targetVal === '__new__') {
+      cName = (document.getElementById('man-new-course-name')?.value || '').trim();
+      yLabel = (document.getElementById('man-new-year-label')?.value || '').trim();
+      if (!cName || !yLabel) {
+        showToast('Enter both Course Name and New Year / Semester Name!');
+        return;
+      }
+      const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      const existingCourseEntry = Object.values(COURSES).find(
+        (co) => co.name.toLowerCase() === cName.toLowerCase() || co.id.toLowerCase() === slug(cName)
+      );
+      courseId = existingCourseEntry ? existingCourseEntry.id : (slug(cName) || `course_${Date.now().toString(36)}`);
+      cObj = COURSES[courseId];
+      cFullName = cObj ? (cObj.fullName || cObj.name) : cName;
+      const lowerL = yLabel.toLowerCase();
+      if (courseId === 'bca' && (lowerL.includes('1st') || lowerL.includes('first')) && (lowerL.includes('sem ii') || lowerL.includes('2nd') || lowerL.includes('second'))) {
+        yearId = 'bca_y1_s2';
+      } else if (courseId === 'bca' && (lowerL.includes('1st') || lowerL.includes('first')) && (lowerL.includes('sem i') || lowerL.includes('1st'))) {
+        yearId = 'bca_y1';
+      } else {
+        yearId = `${courseId}_${slug(yLabel) || Date.now().toString(36)}`;
+      }
+      const existingYr = cObj && cObj.years && cObj.years[yearId];
+      const shortYr = yLabel.split('(')[0].trim() || yLabel;
+      yObj = {
+        id: yearId,
+        label: yLabel,
+        shortLabel: (existingYr && existingYr.shortLabel) || shortYr,
+        semLabel: `${cName} ${yLabel}`,
+        subjects: existingYr ? [...(existingYr.subjects || []), newSubject] : [newSubject],
+        isDraft: false,
+        sem2ComingSoon: false
+      };
+    } else {
+      if (!targetVal.includes('::')) {
+        showToast('Select a Course & Semester first!');
+        return;
+      }
+      [courseId, yearId] = targetVal.split('::');
+      cObj = COURSES[courseId];
+      const existingYr = cObj && cObj.years && cObj.years[yearId];
+      if (!cObj || !existingYr) return;
+      cName = cObj.name;
+      cFullName = cObj.fullName || cObj.name;
+      yLabel = existingYr.label;
+      yObj = { ...existingYr, subjects: [...(existingYr.subjects || []), newSubject] };
+    }
+    const updatedYears = cObj ? { ...cObj.years, [yearId]: yObj } : { [yearId]: yObj };
+    const defaultYr = (cObj && cObj.defaultYear && updatedYears[cObj.defaultYear]) ? cObj.defaultYear : yearId;
     fbDb.collection('courses').doc(courseId).set({
       id: courseId,
-      name: cObj.name,
-      fullName: cObj.fullName || cObj.name,
-      defaultYear: cObj.defaultYear,
+      name: cName,
+      fullName: cFullName,
+      defaultYear: defaultYr,
       years: updatedYears,
+      deletedYears: firebase.firestore.FieldValue.arrayRemove(yearId),
       updatedAt: new Date().toISOString()
     }, { merge: true }).then(() => {
-      COURSES[courseId].years[yearId] = updatedYear;
+      if (!COURSES[courseId]) {
+        COURSES[courseId] = {
+          id: courseId,
+          name: cName,
+          fullName: cFullName,
+          defaultYear: defaultYr,
+          years: updatedYears,
+          isCustom: true,
+          hasCustomDoc: true
+        };
+      } else {
+        COURSES[courseId].years[yearId] = yObj;
+        COURSES[courseId].hasCustomDoc = true;
+      }
       updateYearUI();
       render();
       renderAdminAddSyllabus();
-      showToast(`"${subShort}" added to ${yObj.label}!`);
+      showToast(`"${subShort}" added to ${cName} — ${yLabel}!`);
     }).catch((err) => showToast(err.message || 'Save failed'));
     return;
   }
