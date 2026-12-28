@@ -3606,6 +3606,69 @@ function renderYearEditorHtml() {
   `;
 }
 
+let promoteStudentsCache = [];
+
+function updatePromoteSelectedCount() {
+  const chks = Array.from(document.querySelectorAll('.promote-student-chk'));
+  const checkedCount = chks.filter((c) => c.checked).length;
+  const btn = document.getElementById('btn-promote-students');
+  if (btn) {
+    btn.textContent = checkedCount > 0 ? `Move ${checkedCount} Selected Student${checkedCount > 1 ? 's' : ''}` : 'Move Selected Students';
+  }
+  const allChk = document.getElementById('promote-select-all');
+  if (allChk) {
+    allChk.checked = chks.length > 0 && checkedCount === chks.length;
+  }
+}
+
+function loadPromoteStudentsChecklist() {
+  const listEl = document.getElementById('promote-students-list');
+  const labelEl = document.getElementById('promote-select-all-label');
+  const fromYr = document.getElementById('promote-from-year')?.value || '';
+  if (!listEl || !fbDb) return;
+  listEl.innerHTML = '<div class="unit-sub">Loading students...</div>';
+  fbDb.collection('users').get().then((snap) => {
+    const matched = [];
+    snap.forEach((doc) => {
+      const u = doc.data() || {};
+      const rawYr = u.selectedYear === 'year1' ? 'bca_y1' : (u.selectedYear === 'year2' ? 'bca_y2' : u.selectedYear);
+      if (rawYr === fromYr) {
+        matched.push({ uid: doc.id, user: u });
+      }
+    });
+    matched.sort((a, b) => (a.user.displayName || a.user.email || '').localeCompare(b.user.displayName || b.user.email || ''));
+    promoteStudentsCache = matched;
+    if (labelEl) labelEl.textContent = `Select All (${matched.length})`;
+    if (matched.length === 0) {
+      listEl.innerHTML = '<div class="unit-sub">No students in this semester.</div>';
+      updatePromoteSelectedCount();
+      return;
+    }
+    listEl.innerHTML = matched.map((item) => {
+      const name = escapeHtml(item.user.displayName || 'Student');
+      const email = escapeHtml(item.user.email || '');
+      const st = getStudentStatsForYear(item.user, fromYr);
+      return `
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.35rem 0.45rem;border-radius:0.4rem;border:1px solid rgba(148,163,184,0.35);cursor:pointer;">
+          <span style="display:flex;align-items:center;gap:0.45rem;min-width:0;">
+            <input type="checkbox" class="promote-student-chk" value="${escapeHtml(item.uid)}" />
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.82rem;">
+              <strong>${name}</strong> <span style="color:#64748b;font-size:0.74rem;">${email}</span>
+            </span>
+          </span>
+          <span style="font-size:0.74rem;font-weight:700;color:#4f46e5;white-space:nowrap;">${st.pct}%</span>
+        </label>
+      `;
+    }).join('');
+    listEl.querySelectorAll('.promote-student-chk').forEach((chk) => {
+      chk.addEventListener('change', () => updatePromoteSelectedCount());
+    });
+    updatePromoteSelectedCount();
+  }).catch(() => {
+    listEl.innerHTML = '<div class="sync-error">Could not load students.</div>';
+  });
+}
+
 function renderAdminAddSyllabus() {
   const container = document.getElementById('admin-year-containers');
   updateAdminModeTabs();
@@ -3787,17 +3850,28 @@ function renderAdminAddSyllabus() {
 
     <div class="add-syl-card">
       <div class="admin-user-card" style="margin-bottom:0.75rem;padding:0.75rem;">
-        <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;">Promote / Move Students to Next Semester</div>
-        <div class="unit-sub" style="margin-bottom:0.55rem;">Saare students ko ek semester se agle semester me forward karne ke liye (login &amp; profile safe rahega).</div>
+        <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;">Promote / Move Students (Single or Select All)</div>
+        <div class="unit-sub" style="margin-bottom:0.55rem;">Ek-ek student tick karke ya Select All se kisi bhi semester me shift karo (login &amp; profile safe rahega).</div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-          <select id="promote-from-year" class="add-syl-input" style="flex:1;min-width:150px;">
+          <select id="promote-from-year" class="add-syl-input" style="flex:1;min-width:160px;">
+            ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(yid)}" ${yid === 'bca_y2' ? 'selected' : ''}>From: ${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
             <option value="bca_y1">From: 1st Year (Semester I) [old/deleted]</option>
-            ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(yid)}">From: ${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
           </select>
-          <select id="promote-to-year" class="add-syl-input" style="flex:1;min-width:150px;">
+          <select id="promote-to-year" class="add-syl-input" style="flex:1;min-width:160px;">
             ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(cid)}|${escapeHtml(yid)}" ${yid === 'bca_y1_s2' ? 'selected' : ''}>To: ${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
           </select>
-          <button type="button" id="btn-promote-students" class="btn btn-primary" style="padding:0.42rem 0.85rem;font-size:0.8rem;">Promote Students</button>
+        </div>
+        <div style="margin-top:0.55rem;border:1px solid #cbd5e1;border-radius:0.5rem;padding:0.5rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;font-weight:700;cursor:pointer;">
+              <input type="checkbox" id="promote-select-all" />
+              <span id="promote-select-all-label">Select All (0)</span>
+            </label>
+            <button type="button" id="btn-promote-students" class="btn btn-primary" style="padding:0.35rem 0.78rem;font-size:0.78rem;">Move Selected Students</button>
+          </div>
+          <div id="promote-students-list" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:0.25rem;">
+            <div class="unit-sub">Loading students...</div>
+          </div>
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
@@ -3807,6 +3881,21 @@ function renderAdminAddSyllabus() {
       ${customCoursesHtml}
     </div>
   `;
+
+  const promoteFromSel = document.getElementById('promote-from-year');
+  if (promoteFromSel) {
+    loadPromoteStudentsChecklist();
+    promoteFromSel.addEventListener('change', () => loadPromoteStudentsChecklist());
+  }
+  const promoteAllChk = document.getElementById('promote-select-all');
+  if (promoteAllChk) {
+    promoteAllChk.addEventListener('change', () => {
+      document.querySelectorAll('.promote-student-chk').forEach((chk) => {
+        chk.checked = promoteAllChk.checked;
+      });
+      updatePromoteSelectedCount();
+    });
+  }
 
   const pdfInp = document.getElementById('add-pdf-file');
   if (pdfInp) {
@@ -5186,28 +5275,32 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
       showToast('From and To semester cannot be the same');
       return;
     }
+    const selectedUids = Array.from(document.querySelectorAll('.promote-student-chk:checked')).map((c) => c.value);
+    if (selectedUids.length === 0) {
+      showToast('Please select at least 1 student first!');
+      return;
+    }
     const targetLabel = COURSES[toCourse]?.years?.[toYear]?.label || toYear;
     openModal(
-      'Promote Students Forward?',
-      `All students currently on "${fromYr}" will be moved to "${targetLabel}". Their logins and profiles remain safe.`,
+      `Move ${selectedUids.length} Selected Student${selectedUids.length > 1 ? 's' : ''}?`,
+      `Only the ${selectedUids.length} checked student(s) will be moved to "${targetLabel}". Other students will stay untouched.`,
       () => {
-        fbDb.collection('users').get().then((snap) => {
-          const updates = [];
-          snap.forEach((doc) => {
-            const u = doc.data() || {};
-            const rawYr = u.selectedYear === 'year1' ? 'bca_y1' : (u.selectedYear === 'year2' ? 'bca_y2' : u.selectedYear);
-            if (rawYr === fromYr) {
-              const payload = computePayloadForStudentMap({ ...u, selectedCourse: toCourse, selectedYear: toYear }, u.checkedMap || {});
-              payload.selectedCourse = toCourse;
-              payload.selectedYear = toYear;
-              updates.push(fbDb.collection('users').doc(doc.id).update(payload).catch(() => {}));
-            }
-          });
-          Promise.all(updates).then(() => {
-            showToast(updates.length > 0 ? `Promoted ${updates.length} student(s) to ${targetLabel}!` : `No students found on "${fromYr}".`);
-            if (document.getElementById('leaderboard-modal')?.classList.contains('open')) loadLeaderboard(false);
-          });
-        }).catch((err) => showToast(err.message || 'Promote failed'));
+        const uidSet = new Set(selectedUids);
+        const updates = [];
+        promoteStudentsCache.forEach((item) => {
+          if (uidSet.has(item.uid)) {
+            const u = item.user || {};
+            const payload = computePayloadForStudentMap({ ...u, selectedCourse: toCourse, selectedYear: toYear }, u.checkedMap || {});
+            payload.selectedCourse = toCourse;
+            payload.selectedYear = toYear;
+            updates.push(fbDb.collection('users').doc(item.uid).update(payload).catch(() => {}));
+          }
+        });
+        Promise.all(updates).then(() => {
+          showToast(`Moved ${updates.length} student(s) to ${targetLabel}!`);
+          loadPromoteStudentsChecklist();
+          if (document.getElementById('leaderboard-modal')?.classList.contains('open')) loadLeaderboard(false);
+        }).catch((err) => showToast(err.message || 'Move failed'));
       }
     );
     return;
