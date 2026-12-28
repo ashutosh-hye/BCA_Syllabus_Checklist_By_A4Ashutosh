@@ -1,8 +1,7 @@
-const ADMIN_ACCESS = {
-  'ashutoshaamonty@gmail.com': { scope: '*', canViewAllSyllabus: true, canAddSyllabus: true },
-  'tideseren@gmail.com': { scope: '*', canViewAllSyllabus: true, canAddSyllabus: false },
-  'ankitayo2005@gmail.com': { scope: ['ashutoshaamonty@gmail.com', 'gitikad833@gmail.com'], canViewAllSyllabus: false, canAddSyllabus: false }
-};
+// Admin roles are loaded securely from Firestore `admin_access/{email}` after Google Sign-In.
+// No email addresses are stored in client-side code or GitHub.
+let activeAdminConfig = null;
+let activeAdminEmail = '';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCjK6hvr-faQTcV5mRA1QTkZw8LoZyO2bU",
   authDomain: "project-b2096ed9-f6e9-4bfc-9ef.firebaseapp.com",
@@ -1998,12 +1997,40 @@ function getCurrentSubjects() {
 }
 
 function getAdminConfig(user) {
-  if (!user || !user.email) return null;
-  const email = user.email.toLowerCase();
-  for (const [k, v] of Object.entries(ADMIN_ACCESS)) {
-    if (k.toLowerCase() === email) return v;
+  if (!user || !user.email || !activeAdminConfig) return null;
+  return user.email.toLowerCase() === activeAdminEmail ? activeAdminConfig : null;
+}
+
+function loadAdminAccessForUser(user) {
+  if (!fbDb || !user || !user.email) {
+    activeAdminConfig = null;
+    activeAdminEmail = '';
+    return Promise.resolve(null);
   }
-  return null;
+  const email = user.email.toLowerCase();
+  return fbDb.collection('admin_access').doc(email).get()
+    .then((doc) => {
+      if (doc.exists && doc.data()) {
+        activeAdminEmail = email;
+        activeAdminConfig = doc.data();
+      } else {
+        activeAdminEmail = '';
+        activeAdminConfig = null;
+      }
+      updateAuthUI();
+      updateYearUI();
+      updateLeaderboardButtonVisibility();
+      if (activeAdminConfig && typeof loadAdminSecretsIfAllowed === 'function') {
+        loadAdminSecretsIfAllowed(user);
+      }
+      render();
+      return activeAdminConfig;
+    })
+    .catch(() => {
+      activeAdminEmail = '';
+      activeAdminConfig = null;
+      return null;
+    });
 }
 
 function getAdminScope(user) {
@@ -2733,10 +2760,15 @@ function initFirebase() {
     fbAuth.getRedirectResult().catch(() => {});
     fbAuth.onAuthStateChanged((user) => {
       currentUser = user || null;
-      if (!currentUser) initialRankCheckDone = false;
+      if (!currentUser) {
+        initialRankCheckDone = false;
+        activeAdminConfig = null;
+        activeAdminEmail = '';
+      }
       updateAuthUI();
       if (currentUser) {
         startCloudListener(currentUser);
+        loadAdminAccessForUser(currentUser);
       } else if (unsubscribeSnapshot) {
         unsubscribeSnapshot();
         unsubscribeSnapshot = null;
