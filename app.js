@@ -3595,6 +3595,7 @@ function renderYearEditorHtml() {
           <div class="unit-sub">Edit or delete any Subject, Unit, Chapter, or Topic below, then click Save Changes.</div>
         </div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button type="button" id="btn-add-edit-subject" class="btn btn-outline">+ Add Subject</button>
           <button type="button" id="btn-cancel-edit-syl" class="btn btn-muted">Cancel</button>
           <button type="button" id="btn-save-edited-year" class="btn btn-primary">Save Changes</button>
         </div>
@@ -3726,8 +3727,96 @@ function renderAdminAddSyllabus() {
 
   container.innerHTML = `
     <div class="add-syl-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
+        <div style="font-weight:700;font-size:0.95rem;">Manage Courses &amp; Edit Any Subject/Unit</div>
+        <button type="button" id="btn-sync-all-progress" class="btn btn-outline" style="padding:0.25rem 0.65rem;font-size:0.75rem;">Sync &amp; Clean Progress</button>
+      </div>
+      ${customCoursesHtml}
+    </div>
+
+    <div class="add-syl-card">
+      <button type="button" id="btn-toggle-manual-add" class="admin-year-header" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;color:inherit;">
+        <span style="font-weight:700;font-size:0.95rem;">➕ Add Subject Manually (No AI Needed)</span>
+        <span id="manual-add-arrow" style="font-size:0.85rem;color:#64748b;">▼</span>
+      </button>
+      <div id="manual-add-body" class="hidden" style="margin-top:0.75rem;">
+        <div class="add-syl-grid">
+          <div>
+            <label class="add-syl-label">Select Course &amp; Semester</label>
+            <select id="man-target-select" class="add-syl-input">
+              ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(cid)}::${escapeHtml(yid)}">${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="add-syl-label">Paper Code (e.g. SEC 02, F0260701T)</label>
+            <input id="man-sub-code" class="add-syl-input" placeholder="e.g. SEC 02" />
+          </div>
+          <div>
+            <label class="add-syl-label">Subject Full Name *</label>
+            <input id="man-sub-name" class="add-syl-input" placeholder="e.g. Web Designing" />
+          </div>
+          <div>
+            <label class="add-syl-label">Short Name (for card/tab)</label>
+            <input id="man-sub-short" class="add-syl-input" placeholder="e.g. Web Design" />
+          </div>
+          <div>
+            <label class="add-syl-label">Category (e.g. CC I, SEC 02, AEC 02, Lab)</label>
+            <input id="man-sub-cat" class="add-syl-input" placeholder="e.g. SEC 02" />
+          </div>
+          <div>
+            <label class="add-syl-label">Unit Title *</label>
+            <input id="man-unit-title" class="add-syl-input" value="UNIT-I" placeholder="e.g. UNIT-I — Introduction" />
+          </div>
+        </div>
+        <div style="margin-top:0.55rem;">
+          <label class="add-syl-label">Chapter / Lesson Name</label>
+          <input id="man-chap-name" class="add-syl-input" value="Core Topics" placeholder="e.g. HTML Basics" />
+        </div>
+        <div style="margin-top:0.55rem;">
+          <label class="add-syl-label">Topics / Subtopics (har line me ek topic likho)</label>
+          <textarea id="man-topics" class="add-syl-input" rows="5" placeholder="Topic 1&#10;Topic 2&#10;Topic 3"></textarea>
+        </div>
+        <div style="margin-top:0.6rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="btn-save-manual-subject" class="btn btn-primary">Save Subject to Semester</button>
+          <span class="unit-sub">Aur units add karne ke liye save ke baad upar <strong>Edit Subjects/Units</strong> use karo.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="add-syl-card">
+      <button type="button" id="btn-toggle-promote-box" class="admin-year-header" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;color:inherit;">
+        <span style="font-weight:700;font-size:0.95rem;">Promote / Move Students (Single or Select All)</span>
+        <span id="promote-box-arrow" style="font-size:0.85rem;color:#64748b;">▼</span>
+      </button>
+      <div id="promote-box-body" class="hidden" style="margin-top:0.7rem;">
+        <div class="unit-sub" style="margin-bottom:0.55rem;">Ek-ek student tick karke ya Select All se kisi bhi semester me shift karo (login &amp; profile safe rahega).</div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+          <select id="promote-from-year" class="add-syl-input" style="flex:1;min-width:160px;">
+            ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(yid)}" ${yid === 'bca_y2' ? 'selected' : ''}>From: ${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
+            <option value="bca_y1">From: 1st Year (Semester I) [old/deleted]</option>
+          </select>
+          <select id="promote-to-year" class="add-syl-input" style="flex:1;min-width:160px;">
+            ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(cid)}|${escapeHtml(yid)}" ${yid === 'bca_y1_s2' ? 'selected' : ''}>To: ${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
+          </select>
+        </div>
+        <div style="margin-top:0.55rem;border:1px solid #cbd5e1;border-radius:0.5rem;padding:0.5rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;font-weight:700;cursor:pointer;">
+              <input type="checkbox" id="promote-select-all" />
+              <span id="promote-select-all-label">Select All (0)</span>
+            </label>
+            <button type="button" id="btn-promote-students" class="btn btn-primary" style="padding:0.35rem 0.78rem;font-size:0.78rem;">Move Selected Students</button>
+          </div>
+          <div id="promote-students-list" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:0.25rem;">
+            <div class="unit-sub">Open this box to load students...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="add-syl-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-        <div style="font-weight:700;font-size:0.95rem;">Step 1: Upload Syllabus PDF</div>
+        <div style="font-weight:700;font-size:0.95rem;">Upload Syllabus PDF (Optional Auto-Detect / AI)</div>
         <button type="button" id="btn-toggle-key-box" class="btn btn-muted" style="padding:0.22rem 0.55rem;font-size:0.72rem;">
           ${cachedAdminGeminiKey ? '🔑 AI Key Saved' : '🔑 Set Gemini Key'}
         </button>
@@ -3753,14 +3842,8 @@ function renderAdminAddSyllabus() {
                </div>`
             : ''
         }
-        <button type="button" id="btn-read-pdf-free" class="btn btn-outline"
-          title="Instant local scan — best for clean, well-defined syllabus PDFs (less accurate on messy PDFs)">
-          Auto-Detect (Free)
-        </button>
-        <button type="button" id="btn-read-pdf-ai" class="btn btn-primary"
-          title="Smart Gemini AI scan — best for messy, complex, or book-style PDFs (removes references &amp; extracts clean units/topics)">
-          Gemini AI Detect
-        </button>
+        <button type="button" id="btn-read-pdf-free" class="btn btn-outline">Auto-Detect (Free)</button>
+        <button type="button" id="btn-read-pdf-ai" class="btn btn-primary">Gemini AI Detect</button>
       </div>
       <div id="add-scan-progress" class="scan-progress-wrap hidden">
         <div id="add-scan-progress-text" class="scan-progress-text">Starting...</div>
@@ -3788,37 +3871,6 @@ function renderAdminAddSyllabus() {
           <span>Detected Course &amp; Year me daalo (uncheck karke apni marzi se dusra/custom chuno)</span>
         </label>
       </div>
-      ${
-        pendingMatchReport && pendingMatchReport.subjectMatches && pendingMatchReport.subjectMatches.length
-          ? `<div class="warn-box" style="margin-top:0;margin-bottom:0.65rem;">
-              <div style="font-weight:700;margin-bottom:0.3rem;">Same Subject Already Found!</div>
-              ${pendingMatchReport.subjectMatches
-                .map(
-                  (m) => `
-                <div style="font-size:0.8rem;margin-bottom:0.35rem;">
-                  <strong>${escapeHtml(m.existingName)}</strong> me <strong>${m.sameCount}</strong> topics pehle se same hain, aur <strong>${m.newTopics.length}</strong> naye topics mile hain${
-                    m.newTopics.length
-                      ? `: <em>${m.newTopics.slice(0, 4).map(escapeHtml).join(', ')}${m.newTopics.length > 4 ? ' ...' : ''}</em>`
-                      : ' (koi naya topic nahi hai).'
-                  }
-                </div>
-              `
-                )
-                .join('')}
-              <div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-top:0.35rem;font-size:0.8rem;">
-                <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
-                  <input type="radio" name="merge-mode" value="merge_new" checked />
-                  <span>Purane subject me sirf naye topics add karo</span>
-                </label>
-                <label style="display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
-                  <input type="radio" name="merge-mode" value="add_new" />
-                  <span>Naya alag subject banao</span>
-                </label>
-              </div>
-            </div>`
-          : ''
-      }
-
       <div id="add-manual-target-wrap" class="${hasDetected ? 'hidden' : ''}" style="margin-bottom:0.75rem;">
         <label class="add-syl-label">Select Existing Course &amp; Year (or Create Custom):</label>
         <select id="add-target-select" class="add-syl-input">
@@ -3835,7 +3887,6 @@ function renderAdminAddSyllabus() {
           </div>
         </div>
       </div>
-
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;padding-top:0.5rem;border-top:1px solid #cbd5e1;">
         <div style="font-weight:700;font-size:0.95rem;">Step 3: Save Draft or Publish</div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
@@ -3847,44 +3898,31 @@ function renderAdminAddSyllabus() {
         ${renderVisualPreviewHtml(pendingParsedSubjects)}
       </div>
     </div>
-
-    <div class="add-syl-card">
-      <div class="admin-user-card" style="margin-bottom:0.75rem;padding:0.75rem;">
-        <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.25rem;">Promote / Move Students (Single or Select All)</div>
-        <div class="unit-sub" style="margin-bottom:0.55rem;">Ek-ek student tick karke ya Select All se kisi bhi semester me shift karo (login &amp; profile safe rahega).</div>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-          <select id="promote-from-year" class="add-syl-input" style="flex:1;min-width:160px;">
-            ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(yid)}" ${yid === 'bca_y2' ? 'selected' : ''}>From: ${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
-            <option value="bca_y1">From: 1st Year (Semester I) [old/deleted]</option>
-          </select>
-          <select id="promote-to-year" class="add-syl-input" style="flex:1;min-width:160px;">
-            ${Object.entries(COURSES).flatMap(([cid, co]) => Object.entries(co.years || {}).map(([yid, yo]) => `<option value="${escapeHtml(cid)}|${escapeHtml(yid)}" ${yid === 'bca_y1_s2' ? 'selected' : ''}>To: ${escapeHtml(co.name)} — ${escapeHtml(yo.label)}</option>`)).join('')}
-          </select>
-        </div>
-        <div style="margin-top:0.55rem;border:1px solid #cbd5e1;border-radius:0.5rem;padding:0.5rem;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;flex-wrap:wrap;">
-            <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;font-weight:700;cursor:pointer;">
-              <input type="checkbox" id="promote-select-all" />
-              <span id="promote-select-all-label">Select All (0)</span>
-            </label>
-            <button type="button" id="btn-promote-students" class="btn btn-primary" style="padding:0.35rem 0.78rem;font-size:0.78rem;">Move Selected Students</button>
-          </div>
-          <div id="promote-students-list" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:0.25rem;">
-            <div class="unit-sub">Loading students...</div>
-          </div>
-        </div>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
-        <div style="font-weight:700;font-size:0.95rem;">Manage Courses &amp; Edit Any Subject/Unit</div>
-        <button type="button" id="btn-sync-all-progress" class="btn btn-outline" style="padding:0.25rem 0.65rem;font-size:0.75rem;">Sync &amp; Clean Progress</button>
-      </div>
-      ${customCoursesHtml}
-    </div>
   `;
 
+  const toggleManBtn = document.getElementById('btn-toggle-manual-add');
+  const manBody = document.getElementById('manual-add-body');
+  const manArrow = document.getElementById('manual-add-arrow');
+  if (toggleManBtn && manBody) {
+    toggleManBtn.addEventListener('click', () => {
+      const opening = manBody.classList.contains('hidden');
+      manBody.classList.toggle('hidden');
+      if (manArrow) manArrow.textContent = opening ? '▲' : '▼';
+    });
+  }
+  const togglePromoteBtn = document.getElementById('btn-toggle-promote-box');
+  const promoteBody = document.getElementById('promote-box-body');
+  const promoteArrow = document.getElementById('promote-box-arrow');
+  if (togglePromoteBtn && promoteBody) {
+    togglePromoteBtn.addEventListener('click', () => {
+      const opening = promoteBody.classList.contains('hidden');
+      promoteBody.classList.toggle('hidden');
+      if (promoteArrow) promoteArrow.textContent = opening ? '▲' : '▼';
+      if (opening) loadPromoteStudentsChecklist();
+    });
+  }
   const promoteFromSel = document.getElementById('promote-from-year');
   if (promoteFromSel) {
-    loadPromoteStudentsChecklist();
     promoteFromSel.addEventListener('change', () => loadPromoteStudentsChecklist());
   }
   const promoteAllChk = document.getElementById('promote-select-all');
@@ -5266,6 +5304,69 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     return;
   }
 
+  if (e.target.closest('#btn-save-manual-subject') && fbDb && canAdminAddSyllabus(currentUser)) {
+    const targetVal = document.getElementById('man-target-select')?.value || '';
+    const subName = (document.getElementById('man-sub-name')?.value || '').trim();
+    const subShort = (document.getElementById('man-sub-short')?.value || '').trim() || subName.replace(/^\d+\.\s*/, '').slice(0, 22);
+    const subCode = (document.getElementById('man-sub-code')?.value || '').trim();
+    const subCat = (document.getElementById('man-sub-cat')?.value || '').trim() || 'Core';
+    const unitTitle = (document.getElementById('man-unit-title')?.value || '').trim() || 'UNIT-I';
+    const chapName = (document.getElementById('man-chap-name')?.value || '').trim() || 'Topics';
+    const rawTopics = (document.getElementById('man-topics')?.value || '')
+      .split(/\r?\n/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+    if (!targetVal.includes('::')) {
+      showToast('Select a Course & Semester first!');
+      return;
+    }
+    if (!subName) {
+      showToast('Enter Subject Full Name!');
+      return;
+    }
+    if (rawTopics.length === 0) {
+      showToast('Enter at least 1 topic (one per line)!');
+      return;
+    }
+    const [courseId, yearId] = targetVal.split('::');
+    const cObj = COURSES[courseId];
+    const yObj = cObj && cObj.years && cObj.years[yearId];
+    if (!cObj || !yObj) return;
+    const newId = `man_${Date.now().toString(36)}`;
+    const newSubject = {
+      id: newId,
+      shortName: subShort,
+      name: subName,
+      code: subCode,
+      category: subCat,
+      units: [
+        {
+          id: `${newId}_u1`,
+          title: unitTitle,
+          groups: [{ name: chapName, topics: rawTopics }]
+        }
+      ]
+    };
+    const nextSubjects = [...(yObj.subjects || []), newSubject];
+    const updatedYear = { ...yObj, subjects: nextSubjects };
+    const updatedYears = { ...cObj.years, [yearId]: updatedYear };
+    fbDb.collection('courses').doc(courseId).set({
+      id: courseId,
+      name: cObj.name,
+      fullName: cObj.fullName || cObj.name,
+      defaultYear: cObj.defaultYear,
+      years: updatedYears,
+      updatedAt: new Date().toISOString()
+    }, { merge: true }).then(() => {
+      COURSES[courseId].years[yearId] = updatedYear;
+      updateYearUI();
+      render();
+      renderAdminAddSyllabus();
+      showToast(`"${subShort}" added to ${yObj.label}!`);
+    }).catch((err) => showToast(err.message || 'Save failed'));
+    return;
+  }
+
   if (e.target.closest('#btn-promote-students') && fbDb && canAdminAddSyllabus(currentUser)) {
     const fromYr = document.getElementById('promote-from-year')?.value || '';
     const toVal = document.getElementById('promote-to-year')?.value || '';
@@ -5312,6 +5413,29 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
       'Removes deleted semester/subject ticks from every student and recalculates all progress bars & leaderboards to match active subjects.',
       () => syncAllStudentsProgressWithCurrentSyllabus(true)
     );
+    return;
+  }
+
+  if (e.target.closest('#btn-add-edit-subject') && editingCourseMeta && Array.isArray(editingSubjectsDraft)) {
+    syncEditorDraftFromDom();
+    const newId = `sub_${Date.now().toString(36)}`;
+    editingSubjectsDraft.push({
+      id: newId,
+      shortName: 'New Subject',
+      name: `${editingSubjectsDraft.length + 1}. New Subject`,
+      code: '',
+      category: 'Core',
+      units: [
+        {
+          id: `${newId}_u1`,
+          title: 'UNIT-I',
+          groups: [{ name: 'Chapter 1', topics: ['Topic 1'] }]
+        }
+      ]
+    });
+    expandedEditSubIdx = editingSubjectsDraft.length - 1;
+    renderAdminAddSyllabus();
+    showToast('New subject added! Edit details and click Save Changes.');
     return;
   }
 
