@@ -375,7 +375,7 @@ const YEAR_1_SEM_1_SUBJECTS = [
     name: '5. Information and Communication Technology',
     code: 'SEC 01',
     category: 'Skill Enhancement',
-    missingNotice: 'Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released.',
+    missingNotice: 'Syllabus will be updated once released.',
     units: []
   },
   {
@@ -384,7 +384,7 @@ const YEAR_1_SEM_1_SUBJECTS = [
     name: '6. First aid and Basic Health',
     code: 'AEC 01',
     category: 'Ability Enhancement',
-    missingNotice: 'Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released.',
+    missingNotice: 'Syllabus will be updated once released.',
     units: []
   }
 ];
@@ -948,7 +948,7 @@ const YEAR_2_SEM_3_SUBJECTS = [
     name: '5. Web Designing',
     code: '1180101T',
     category: 'Vocational',
-    missingNotice: 'Official syllabus has not been provided by the college yet. Topics will be updated once released.',
+    missingNotice: 'Syllabus will be updated once released.',
     units: []
   },
   {
@@ -992,7 +992,7 @@ const YEAR_2_SEM_3_SUBJECTS = [
       {
         id: 'hv-u2',
         title: 'UNIT-II',
-        missingNotice: 'Unit-II details have not been provided in the official syllabus yet.',
+        missingNotice: 'Details not added yet.',
         groups: []
       },
       {
@@ -1973,7 +1973,7 @@ YEAR_1_SEM_2_RESERVE.subjects.push(
     marks: { ext: 60, int: 40, total: 100 },
     credits: 3,
     ltp: '2-0-2',
-    missingNotice: 'Official unit-wise syllabus for SEC 02 (Web Designing) has not been provided in the university PDF yet. Admin can add topics anytime.',
+    missingNotice: 'Syllabus will be updated once released.',
     units: []
   },
   {
@@ -1985,7 +1985,7 @@ YEAR_1_SEM_2_RESERVE.subjects.push(
     marks: { ext: 75, int: 25, total: 100 },
     credits: 2,
     ltp: '2-0-0',
-    missingNotice: 'Official unit-wise syllabus for AEC 02 has not been provided in the university PDF yet. Admin can add topics anytime.',
+    missingNotice: 'Syllabus will be updated once released.',
     units: []
   }
 );
@@ -2050,7 +2050,6 @@ const COURSE_STORAGE_KEY = 'syllabus_selected_course_v1';
 const YEAR_STORAGE_KEY = 'syllabus_selected_year_v1';
 const COLLAPSED_UNITS_KEY = 'syllabus_collapsed_units_v1';
 const COLLAPSED_CHAPTERS_KEY = 'syllabus_collapsed_chapters_v1';
-const TOPIC_TAGS_KEY = 'syllabus_topic_tags_v1';
 const EXAM_DATES_KEY = 'syllabus_exam_dates_v1';
 const STREAK_STORAGE_KEY = 'syllabus_streak_v1';
 
@@ -2063,7 +2062,6 @@ let filterMode = 'all';
 let searchQuery = '';
 let collapsedUnits = {};
 let collapsedChapters = {};
-let topicTags = {};
 let examDates = {};
 let streakData = { count: 0, lastDate: '' };
 let pushDebounceTimer = null;
@@ -2350,28 +2348,39 @@ function saveCollapseState() {
   } catch (e) {}
 }
 
-function getTodayDateStr() {
-  const d = new Date();
+function formatLocalDateStr(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+
+function getTodayDateStr() {
+  return formatLocalDateStr(new Date());
 }
 
 function getYesterdayDateStr() {
   const d = new Date();
   d.setDate(d.getDate() - 1);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return formatLocalDateStr(d);
+}
+
+function getActiveStreakFromData(sd) {
+  if (!sd || typeof sd !== 'object' || !sd.lastDate) return 0;
+  const cnt = Number(sd.count) || 0;
+  if (cnt <= 0) return 0;
+  return (sd.lastDate === getTodayDateStr() || sd.lastDate === getYesterdayDateStr()) ? cnt : 0;
+}
+
+function getDisplayStreakCount() {
+  return getActiveStreakFromData(streakData);
 }
 
 function recordStudyActivity() {
   const today = getTodayDateStr();
-  if (streakData.lastDate === today) return;
-  if (streakData.lastDate === getYesterdayDateStr()) {
-    streakData = { count: (streakData.count || 0) + 1, lastDate: today };
+  if (streakData && streakData.lastDate === today) return;
+  if (streakData && streakData.lastDate === getYesterdayDateStr()) {
+    streakData = { count: (Number(streakData.count) || 0) + 1, lastDate: today };
   } else {
     streakData = { count: 1, lastDate: today };
   }
@@ -2379,19 +2388,13 @@ function recordStudyActivity() {
   updateStreakUI();
 }
 
-function getDisplayStreakCount() {
-  if (!streakData || !streakData.count || !streakData.lastDate) return 0;
-  const today = getTodayDateStr();
-  const yest = getYesterdayDateStr();
-  return (streakData.lastDate === today || streakData.lastDate === yest) ? streakData.count : 0;
-}
-
 function updateStreakUI() {
   const badge = document.getElementById('streak-badge');
   if (!badge) return;
   const count = getDisplayStreakCount();
   if (count > 0) {
-    badge.textContent = `🔥 ${count}-day streak`;
+    badge.textContent = `🔥 ${count}d`;
+    badge.title = `${count}-day study streak`;
     badge.classList.remove('hidden');
   } else {
     badge.classList.add('hidden');
@@ -2402,7 +2405,6 @@ function saveLocalState() {
   try {
     localStorage.setItem(COURSE_STORAGE_KEY, selectedCourse);
     localStorage.setItem(YEAR_STORAGE_KEY, selectedYear);
-    localStorage.setItem(TOPIC_TAGS_KEY, JSON.stringify(topicTags));
     localStorage.setItem(EXAM_DATES_KEY, JSON.stringify(examDates));
     localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(streakData));
     if (currentUser) {
@@ -2424,8 +2426,6 @@ function loadState() {
     if (savedCU) collapsedUnits = JSON.parse(savedCU) || {};
     const savedCC = localStorage.getItem(COLLAPSED_CHAPTERS_KEY);
     if (savedCC) collapsedChapters = JSON.parse(savedCC) || {};
-    const savedTags = localStorage.getItem(TOPIC_TAGS_KEY);
-    if (savedTags) topicTags = JSON.parse(savedTags) || {};
     const savedDates = localStorage.getItem(EXAM_DATES_KEY);
     if (savedDates) examDates = JSON.parse(savedDates) || {};
     const savedStreak = localStorage.getItem(STREAK_STORAGE_KEY);
@@ -2641,11 +2641,12 @@ function fetchClassLeaderboard(yrKey) {
         pct: st.pct,
         done: st.done,
         total: st.total,
+        streak: getActiveStreakFromData(d.streakData),
         completedSubs,
         top3Progress: inProgressSubs.slice(0, 3)
       });
     });
-    list.sort((a, b) => b.pct - a.pct || b.done - a.done);
+    list.sort((a, b) => b.pct - a.pct || b.done - a.done || b.streak - a.streak);
     list.forEach((item, idx) => {
       item.rank = idx + 1;
     });
@@ -2776,7 +2777,10 @@ function loadLeaderboard(checkCongrats) {
                   <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                     ${name}${isMe ? '<span class="lb-you-pill">You</span>' : ''}
                   </div>
-                  <div class="unit-sub">${item.done}/${item.total} topics</div>
+                  <div class="lb-meta-row">
+                    <span class="unit-sub" style="margin:0;">${item.done}/${item.total} topics</span>
+                    ${item.streak > 0 ? `<span class="lb-streak-pill" title="${item.streak}-day active streak">🔥 ${item.streak}d</span>` : ''}
+                  </div>
                   ${pillsSection}
                 </div>
               </div>
@@ -2825,7 +2829,6 @@ function pushToCloud() {
     selectedCourse: selectedCourse,
     selectedYear: selectedYear,
     checkedMap: { ...checkedMap },
-    topicTags: { ...topicTags },
     examDates: { ...examDates },
     streakData: { ...streakData },
     overallPct: activeStats.pct,
@@ -2846,7 +2849,7 @@ function pushToCloud() {
     bcomY1Subjects: bcomY1Stats.breakdown,
     updatedAt: new Date().toISOString()
   };
-  // Full set() overwrites checkedMap/topicTags/examDates maps completely so deleted keys stay removed
+  // Full set() overwrites checkedMap completely so unticked/deleted keys stay removed in Firestore
   fbDb
     .collection('users')
     .doc(currentUser.uid)
@@ -2903,20 +2906,22 @@ function startCloudListener(user) {
         } else if (guestTickCount === 0) {
           openCourseYearPickerModal();
         }
-        if (data.topicTags && typeof data.topicTags === 'object') {
-          topicTags = { ...data.topicTags };
+        if (guestTickCount > 0) {
+          if (data.examDates && typeof data.examDates === 'object') {
+            examDates = { ...data.examDates, ...examDates };
+          }
+          if (data.streakData && typeof data.streakData === 'object') {
+            const cloudDate = data.streakData.lastDate || '';
+            const localDate = (streakData && streakData.lastDate) || '';
+            if (cloudDate > localDate || (cloudDate === localDate && (Number(data.streakData.count) || 0) > (Number(streakData.count) || 0))) {
+              streakData = { ...data.streakData };
+            }
+          }
         } else {
-          topicTags = {};
+          examDates = (data.examDates && typeof data.examDates === 'object') ? { ...data.examDates } : {};
+          streakData = (data.streakData && typeof data.streakData === 'object') ? { ...data.streakData } : { count: 0, lastDate: '' };
         }
-        if (data.examDates && typeof data.examDates === 'object') {
-          examDates = { ...data.examDates };
-        } else {
-          examDates = {};
-        }
-        if (data.streakData && typeof data.streakData === 'object') {
-          streakData = { ...data.streakData };
-          updateStreakUI();
-        }
+        updateStreakUI();
         if (data.checkedMap && typeof data.checkedMap === 'object') {
           if (guestTickCount > 0) {
             checkedMap = { ...data.checkedMap, ...checkedMap };
@@ -3814,23 +3819,26 @@ function renderYearEditorHtml() {
             <button type="button" data-toggle-edit-sub="${si}" class="btn btn-outline">${isOpen ? 'Close Units ▲' : `Edit Units (${(sub.units || []).length}) ▼`}</button>
             <button type="button" data-del-edit-sub="${si}" class="btn btn-danger-soft">Delete Subject</button>
           </div>
-          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.4rem;align-items:center;">
-            <input type="number" class="add-syl-input" style="width:82px;" data-edit-sub-ext="${si}" value="${sub.marks?.ext ?? ''}" placeholder="Ext" title="External Marks" />
-            <input type="number" class="add-syl-input" style="width:82px;" data-edit-sub-int="${si}" value="${sub.marks?.int ?? ''}" placeholder="Int" title="Internal Marks" />
-            <input type="number" class="add-syl-input" style="width:86px;" data-edit-sub-total="${si}" value="${sub.marks?.total ?? ''}" placeholder="Total" title="Total Marks" />
-            <input type="number" class="add-syl-input" style="width:82px;" data-edit-sub-credits="${si}" value="${sub.credits ?? ''}" placeholder="Credits" title="Credits" />
-            <input type="text" class="add-syl-input" style="width:128px;" data-edit-sub-ltp="${si}" value="${escapeHtml(sub.ltp || '')}" placeholder="L-T-P e.g. 0-0-4" title="Lecture-Tutorial-Practical (e.g. 3-1-0 or 0-0-4)" />
-            <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;font-weight:600;cursor:pointer;">
-              <input type="checkbox" data-edit-sub-lab="${si}" ${sub.isLab ? 'checked' : ''} /> Practical Lab
-            </label>
-          </div>
+          <details class="admin-opt-details">
+            <summary>Optional: Marks, Credits &amp; Lab</summary>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.4rem;align-items:center;">
+              <input type="number" class="add-syl-input" style="width:76px;" data-edit-sub-ext="${si}" value="${sub.marks?.ext ?? ''}" placeholder="Ext" title="External Marks" />
+              <input type="number" class="add-syl-input" style="width:76px;" data-edit-sub-int="${si}" value="${sub.marks?.int ?? ''}" placeholder="Int" title="Internal Marks" />
+              <input type="number" class="add-syl-input" style="width:80px;" data-edit-sub-total="${si}" value="${sub.marks?.total ?? ''}" placeholder="Total" title="Total Marks" />
+              <input type="number" class="add-syl-input" style="width:78px;" data-edit-sub-credits="${si}" value="${sub.credits ?? ''}" placeholder="Credits" title="Credits" />
+              <input type="text" class="add-syl-input" style="width:120px;" data-edit-sub-ltp="${si}" value="${escapeHtml(sub.ltp || '')}" placeholder="L-T-P e.g. 0-0-4" title="Lecture-Tutorial-Practical" />
+              <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;font-weight:600;cursor:pointer;">
+                <input type="checkbox" data-edit-sub-lab="${si}" ${sub.isLab ? 'checked' : ''} /> Lab
+              </label>
+            </div>
+          </details>
           <div class="admin-pending-box">
             <label class="admin-pending-label">
               <input type="checkbox" data-edit-sub-pending="${si}" ${sub.missingNotice ? 'checked' : ''} />
               Syllabus Pending (Show Notice Instead of Topics)
             </label>
             <div data-edit-sub-notice-wrap="${si}" class="${sub.missingNotice ? '' : 'hidden'}" style="margin-top:0.4rem;">
-              <input type="text" class="add-syl-input" style="width:100%;" data-edit-sub-notice="${si}" value="${escapeHtml(sub.missingNotice || '')}" placeholder="Official unit-wise syllabus has not been released yet." />
+              <input type="text" class="add-syl-input" style="width:100%;" data-edit-sub-notice="${si}" value="${escapeHtml(sub.missingNotice || '')}" placeholder="Syllabus will be updated once released." />
             </div>
           </div>
           ${
@@ -3999,7 +4007,7 @@ function renderAdminAddSyllabus() {
 
     <div class="add-syl-card">
       <button type="button" id="btn-toggle-manual-add" class="admin-year-header" style="width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;color:inherit;">
-        <span style="font-weight:700;font-size:0.95rem;">➕ Add Subject Manually (Multi-Unit + Marks/Credits)</span>
+        <span style="font-weight:700;font-size:0.95rem;">+ Add Subject Manually</span>
         <span id="manual-add-arrow" style="font-size:0.85rem;color:#64748b;">▼</span>
       </button>
       <div id="manual-add-body" class="hidden" style="margin-top:0.75rem;">
@@ -4029,17 +4037,20 @@ function renderAdminAddSyllabus() {
           </div>
           <div style="display:flex;align-items:flex-end;padding-bottom:0.25rem;">
             <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.84rem;font-weight:700;cursor:pointer;">
-              <input type="checkbox" id="man-is-lab" /> 🧪 Practical / Lab Paper
+              <input type="checkbox" id="man-is-lab" /> Practical / Lab Paper
             </label>
           </div>
         </div>
-        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.55rem;">
-          <input id="man-ext-marks" type="number" class="add-syl-input" style="width:92px;" placeholder="Ext (75)" title="External Marks" />
-          <input id="man-int-marks" type="number" class="add-syl-input" style="width:92px;" placeholder="Int (25)" title="Internal Marks" />
-          <input id="man-tot-marks" type="number" class="add-syl-input" style="width:98px;" placeholder="Total (100)" title="Total Marks" />
-          <input id="man-credits" type="number" class="add-syl-input" style="width:92px;" placeholder="Credits (4)" title="Credits" />
-          <input id="man-ltp" type="text" class="add-syl-input" style="width:130px;" placeholder="L-T-P e.g. 0-0-4" title="Lecture-Tutorial-Practical (e.g. 3-1-0 or 0-0-4)" />
-        </div>
+        <details class="admin-opt-details">
+          <summary>Optional: Marks, Credits &amp; L-T-P</summary>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.45rem;">
+            <input id="man-ext-marks" type="number" class="add-syl-input" style="width:86px;" placeholder="Ext (75)" title="External Marks" />
+            <input id="man-int-marks" type="number" class="add-syl-input" style="width:86px;" placeholder="Int (25)" title="Internal Marks" />
+            <input id="man-tot-marks" type="number" class="add-syl-input" style="width:92px;" placeholder="Total (100)" title="Total Marks" />
+            <input id="man-credits" type="number" class="add-syl-input" style="width:86px;" placeholder="Credits (4)" title="Credits" />
+            <input id="man-ltp" type="text" class="add-syl-input" style="width:124px;" placeholder="L-T-P e.g. 0-0-4" title="Lecture-Tutorial-Practical" />
+          </div>
+        </details>
         <div id="man-new-year-fields" class="add-syl-grid hidden" style="margin-top:0.55rem;padding:0.6rem;border:1px dashed #6366f1;border-radius:0.5rem;">
           <div>
             <label class="add-syl-label">Course Name * (e.g. BCA, BBA, DU B.Com)</label>
@@ -4057,7 +4068,7 @@ function renderAdminAddSyllabus() {
           </label>
           <div id="man-pending-msg-wrap" class="hidden" style="margin-top:0.45rem;">
             <label class="add-syl-label">Notice Message (students ko yahi dikhega)</label>
-            <input id="man-pending-msg" class="add-syl-input" value="Official unit-wise syllabus has not been released yet." />
+            <input id="man-pending-msg" class="add-syl-input" value="Syllabus will be updated once released." />
           </div>
         </div>
         <div id="man-topics-section" style="margin-top:0.6rem;">
@@ -4120,8 +4131,8 @@ function renderAdminAddSyllabus() {
     </div>
 
     <div class="add-syl-card">
-      <div style="font-weight:700;font-size:0.95rem;">📋 Smart Paste Syllabus (All Units at Once — 100% Free, No AI)</div>
-      <div class="unit-sub" style="margin-top:0.2rem;">WhatsApp ya college PDF se syllabus copy-paste karo (ya niche PDF se raw text load karo), phir Preview karke save karo — koi galat AI output nahi!</div>
+      <div style="font-weight:700;font-size:0.95rem;">Smart Paste Syllabus (Free, No AI)</div>
+      <div class="unit-sub" style="margin-top:0.2rem;">Syllabus copy-paste karo ya PDF se text load karo, phir preview karke save karo.</div>
       <div class="add-syl-grid" style="margin-top:0.55rem;">
         <div>
           <label class="add-syl-label">Subject Name *</label>
@@ -4233,7 +4244,7 @@ function renderAdminAddSyllabus() {
       if (cb.checked) {
         const inp = document.querySelector(`[data-edit-sub-notice="${si}"]`);
         if (inp && !inp.value.trim()) {
-          inp.value = 'Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released.';
+          inp.value = 'Syllabus will be updated once released.';
         }
       }
     });
@@ -4531,23 +4542,24 @@ function renderExamCountdown(stats) {
   const savedDate = examDates[cfg.id] || '';
   inpEl.value = savedDate;
   if (clearBtn) clearBtn.classList.toggle('hidden', !savedDate);
-  if (!savedDate) {
-    txtEl.innerHTML = '📅 Set your exam date to see your daily topic target.';
+  if (!savedDate || !/^\d{4}-\d{2}-\d{2}$/.test(savedDate)) {
+    txtEl.textContent = 'Exam date not set';
     return;
   }
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const target = new Date(savedDate + 'T00:00:00');
+  const [ty, tm, td] = savedDate.split('-').map(Number);
+  const target = new Date(ty, tm - 1, td);
   const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
   if (stats.left === 0 && stats.total > 0) {
-    txtEl.innerHTML = `🎉 <strong>100% Syllabus Done!</strong> Exams in ${Math.max(diffDays, 0)} day(s) — time for revision.`;
+    txtEl.innerHTML = `All done • <strong>${Math.max(diffDays, 0)}d</strong> to exams`;
   } else if (diffDays > 0) {
     const perDay = Math.ceil(stats.left / diffDays);
-    txtEl.innerHTML = `⏳ Exams in <strong>${diffDays} day${diffDays === 1 ? '' : 's'}</strong> • ${stats.left} topics left → Target: <strong>${perDay} topic${perDay === 1 ? '' : 's'}/day</strong>`;
+    txtEl.innerHTML = `Exams in <strong>${diffDays}d</strong> • Target: <strong>${perDay} ${perDay === 1 ? 'topic' : 'topics'}/day</strong>`;
   } else if (diffDays === 0) {
-    txtEl.innerHTML = `🔥 <strong>Exam Day is Today!</strong> All the best!`;
+    txtEl.innerHTML = `<strong>Exam day today</strong>`;
   } else {
-    txtEl.innerHTML = `📅 Exam date (${escapeHtml(savedDate)}) passed • Update date for your next exam.`;
+    txtEl.textContent = `Exam date passed (${savedDate})`;
   }
 }
 
@@ -4588,49 +4600,29 @@ function renderTabs() {
   container.innerHTML = html;
 }
 
-function formatSubjectMetaPills(sub) {
-  const pills = [];
-  if (sub.isLab) pills.push('<span class="pill-lab">🧪 Practical Lab</span>');
-  if (sub.marks && sub.marks.total) {
-    const mTxt = (sub.marks.ext && sub.marks.int)
-      ? `${sub.marks.ext}+${sub.marks.int} = ${sub.marks.total} Marks`
-      : `${sub.marks.total} Marks`;
-    pills.push(`<span class="pill-marks">${escapeHtml(mTxt)}</span>`);
-  }
-  if (sub.credits) pills.push(`<span class="pill-credits">${escapeHtml(String(sub.credits))} Cr</span>`);
-  if (sub.ltp) pills.push(`<span class="pill-code">L-T-P: ${escapeHtml(sub.ltp)}</span>`);
-  return pills.length ? `<div class="sub-meta-pills">${pills.join('')}</div>` : '';
+function getQuietMetaParts(sub) {
+  const parts = [];
+  if (sub.marks && sub.marks.total) parts.push(`${sub.marks.total} marks`);
+  if (sub.credits) parts.push(`${sub.credits} cr`);
+  return parts;
 }
 
 function renderOverview() {
   const subjects = getCurrentSubjects();
   const cfg = getCurrentYearConfig();
-  let totalMarks = 0;
-  let totalCredits = 0;
-  let labCount = 0;
-  subjects.forEach((sub) => {
-    if (sub.marks && sub.marks.total) totalMarks += Number(sub.marks.total) || 0;
-    if (sub.credits) totalCredits += Number(sub.credits) || 0;
-    if (sub.isLab) labCount++;
-  });
-  const theoryCount = subjects.length - labCount;
-  const summaryHtml = (totalMarks > 0 || totalCredits > 0)
-    ? `<div class="sem-summary-strip">
-         ${totalMarks > 0 ? `<span class="sem-summary-pill">📝 Total Marks: ${totalMarks}</span>` : ''}
-         ${totalCredits > 0 ? `<span class="sem-summary-pill">🎓 Total Credits: ${totalCredits}</span>` : ''}
-         <span class="sem-summary-pill">📘 Theory: ${theoryCount}${labCount > 0 ? ` • 🧪 Labs/Project: ${labCount}` : ''}</span>
-       </div>`
-    : '';
 
   let cards = '';
   subjects.forEach((sub) => {
     const s = getSubjectStats(sub);
     const unitCount = sub.units.filter((u) => !u.missingNotice).length;
+    const quietMeta = getQuietMetaParts(sub);
+    const metaSuffix = quietMeta.length ? ` • ${quietMeta.join(' • ')}` : '';
+    const codeLabel = [sub.code, sub.isLab ? 'Lab' : sub.category].filter(Boolean).map(escapeHtml).join(' • ');
     cards += `
       <div class="card sub-card ${sub.missingNotice ? 'sub-card-pending' : ''}">
         <div>
           <div class="sub-card-top">
-            <span class="pill-code">${[sub.code, sub.category].filter(Boolean).map(escapeHtml).join(' • ')}</span>
+            ${codeLabel ? `<span class="pill-code">${codeLabel}</span>` : '<span></span>'}
             ${
               sub.missingNotice
                 ? '<span class="pill-warn">Pending</span>'
@@ -4638,12 +4630,11 @@ function renderOverview() {
             }
           </div>
           <h2 class="sub-title">${escapeHtml(sub.name)}</h2>
-          ${formatSubjectMetaPills(sub)}
           ${
             sub.missingNotice
               ? `<p class="sub-meta pending-note-text">${escapeHtml(sub.missingNotice)}</p>`
               : `
-                <p class="sub-meta">${unitCount} ${unitCount === 1 ? 'unit' : 'units'} • ${s.done} of ${s.total} topics done (${s.left} left)</p>
+                <p class="sub-meta">${unitCount} ${unitCount === 1 ? 'unit' : 'units'} • ${s.done}/${s.total} done${escapeHtml(metaSuffix)}</p>
                 <div class="progress-track progress-track-sm">
                   <div class="progress-fill" style="width: ${s.pct}%"></div>
                 </div>
@@ -4667,7 +4658,7 @@ function renderOverview() {
     `
     : '';
 
-  return `${summaryHtml}<div class="overview-grid">${cards}</div>${sem2Banner}`;
+  return `<div class="overview-grid">${cards}</div>${sem2Banner}`;
 }
 
 function renderSubjectView(sub) {
@@ -4683,7 +4674,13 @@ function renderSubjectView(sub) {
             ${sub.category ? `<span class="pill-cat">${escapeHtml(sub.category)}</span>` : ''}
           </div>
           <h2 class="subject-h2">${escapeHtml(sub.name)}</h2>
-          ${formatSubjectMetaPills(sub)}
+          ${(() => {
+            const parts = [];
+            if (sub.marks && sub.marks.total) parts.push(`${sub.marks.total} marks`);
+            if (sub.credits) parts.push(`${sub.credits} credits`);
+            if (sub.isLab) parts.push('Practical Lab');
+            return parts.length ? `<p class="subject-meta-line">${escapeHtml(parts.join(' • '))}</p>` : '';
+          })()}
         </div>
         ${
           sub.missingNotice
@@ -4721,7 +4718,7 @@ function renderSubjectView(sub) {
 
     <div class="controls-bar">
       <div class="filter-group">
-        ${['all', 'pending', 'weak', 'revise', 'completed']
+        ${['all', 'pending', 'completed']
           .map(
             (m) => `
           <button type="button" data-filter="${m}" class="filter-btn ${filterMode === m ? 'active' : ''}">
@@ -4777,25 +4774,17 @@ function renderSubjectView(sub) {
       group.topics.forEach((topic, ti) => {
         const tid = getTopicId(unit.id, gi, ti);
         const isChecked = !!checkedMap[tid];
-        const tag = topicTags[tid] || '';
 
         if (filterMode === 'pending' && isChecked) return;
         if (filterMode === 'completed' && !isChecked) return;
-        if (filterMode === 'weak' && tag !== 'weak') return;
-        if (filterMode === 'revise' && tag !== 'revise') return;
         if (query && !topic.toLowerCase().includes(query) && !group.name.toLowerCase().includes(query)) return;
 
         visibleTopicCount++;
-        const tagLabel = tag === 'weak' ? '🔴 Weak' : tag === 'revise' ? '🔖 Revise' : '+ Tag';
-        const tagCls = tag === 'weak' ? 'tag-weak' : tag === 'revise' ? 'tag-revise' : '';
         topicsHtml += `
-          <div class="topic-item-wrap">
-            <label class="topic-row">
-              <input type="checkbox" data-topic-id="${tid}" ${isChecked ? 'checked' : ''} />
-              <span>${escapeHtml(topic)}</span>
-            </label>
-            <button type="button" data-cycle-tag="${tid}" class="btn-topic-tag ${tagCls}" title="Mark as Revise or Weak">${tagLabel}</button>
-          </div>
+          <label class="topic-row">
+            <input type="checkbox" data-topic-id="${tid}" ${isChecked ? 'checked' : ''} />
+            <span>${escapeHtml(topic)}</span>
+          </label>
         `;
       });
 
@@ -4949,11 +4938,11 @@ document.getElementById('subject-tabs').addEventListener('click', (e) => {
 document.getElementById('exam-date-input')?.addEventListener('change', (e) => {
   const cfg = getCurrentYearConfig();
   const val = e.target.value;
-  if (val) examDates[cfg.id] = val;
+  if (val && /^\d{4}-\d{2}-\d{2}$/.test(val)) examDates[cfg.id] = val;
   else delete examDates[cfg.id];
   saveState();
   renderOverall();
-  showToast(val ? 'Exam date saved!' : 'Exam date cleared');
+  showToast(val ? 'Exam date saved' : 'Exam date cleared');
 });
 
 document.getElementById('btn-clear-exam-date')?.addEventListener('click', () => {
@@ -4965,18 +4954,6 @@ document.getElementById('btn-clear-exam-date')?.addEventListener('click', () => 
 });
 
 document.getElementById('main-content').addEventListener('click', (e) => {
-  const tagBtn = e.target.closest('[data-cycle-tag]');
-  if (tagBtn) {
-    const tid = tagBtn.getAttribute('data-cycle-tag');
-    const cur = topicTags[tid] || '';
-    if (!cur) topicTags[tid] = 'revise';
-    else if (cur === 'revise') topicTags[tid] = 'weak';
-    else delete topicTags[tid];
-    saveState();
-    render();
-    return;
-  }
-
   const openSub = e.target.closest('[data-open-subject]');
   if (openSub) {
     activeTab = openSub.getAttribute('data-open-subject');
@@ -5029,6 +5006,7 @@ document.getElementById('main-content').addEventListener('click', (e) => {
         if (val) checkedMap[tid] = true;
         else delete checkedMap[tid];
       });
+      if (val) recordStudyActivity();
       saveState();
       render();
       showToast(val ? `${group.name} marked complete` : `${group.name} unchecked`);
@@ -5054,6 +5032,7 @@ document.getElementById('main-content').addEventListener('click', (e) => {
           else delete checkedMap[tid];
         });
       });
+      if (val) recordStudyActivity();
       saveState();
       render();
       showToast(val ? `${unit.title} marked complete` : `${unit.title} unchecked`);
@@ -5207,6 +5186,14 @@ document.getElementById('btn-sync-now').addEventListener('click', () => {
 document.getElementById('btn-sync-signout').addEventListener('click', () => {
   if (fbAuth) {
     fbAuth.signOut().then(() => {
+      examDates = {};
+      streakData = { count: 0, lastDate: '' };
+      try {
+        localStorage.removeItem(EXAM_DATES_KEY);
+        localStorage.removeItem(STREAK_STORAGE_KEY);
+      } catch (e) {}
+      updateStreakUI();
+      renderOverall();
       document.getElementById('account-modal').classList.remove('open');
       showToast('Logged out');
     });
@@ -5654,7 +5641,7 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
       if (!editingSubjectsDraft[si]) return;
       if (cb.checked) {
         const noticeInp = document.querySelector(`[data-edit-sub-notice="${si}"]`);
-        const msg = (noticeInp?.value || '').trim() || 'Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released.';
+        const msg = (noticeInp?.value || '').trim() || 'Syllabus will be updated once released.';
         editingSubjectsDraft[si].missingNotice = msg;
       } else {
         delete editingSubjectsDraft[si].missingNotice;
@@ -5738,7 +5725,7 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     const crVal = parseInt(document.getElementById('man-credits')?.value, 10) || 0;
     const ltpVal = (document.getElementById('man-ltp')?.value || '').trim();
     const isPending = !!document.getElementById('man-pending-check')?.checked;
-    const pendingMsg = (document.getElementById('man-pending-msg')?.value || '').trim() || 'Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released.';
+    const pendingMsg = (document.getElementById('man-pending-msg')?.value || '').trim() || 'Syllabus will be updated once released.';
     if (!subName) {
       showToast('Enter Subject Full Name!');
       return;
