@@ -3574,6 +3574,15 @@ function renderYearEditorHtml() {
             <button type="button" data-toggle-edit-sub="${si}" class="btn btn-outline">${isOpen ? 'Close Units ▲' : `Edit Units (${(sub.units || []).length}) ▼`}</button>
             <button type="button" data-del-edit-sub="${si}" class="btn btn-danger-soft">Delete Subject</button>
           </div>
+          <div style="margin-top:0.45rem;padding:0.45rem 0.6rem;border:1px solid #fcd34d;background:#fffbeb;border-radius:0.45rem;">
+            <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.84rem;font-weight:600;color:#92400e;cursor:pointer;">
+              <input type="checkbox" data-edit-sub-pending="${si}" ${sub.missingNotice ? 'checked' : ''} />
+              Syllabus Pending (Yellow Badge)
+            </label>
+            <div data-edit-sub-notice-wrap="${si}" class="${sub.missingNotice ? '' : 'hidden'}" style="margin-top:0.4rem;">
+              <input type="text" class="add-syl-input" style="width:100%;border-color:#fcd34d;" data-edit-sub-notice="${si}" value="${escapeHtml(sub.missingNotice || '')}" placeholder="Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released." />
+            </div>
+          </div>
           ${
             isOpen
               ? `<div style="margin-top:0.5rem;">
@@ -3779,13 +3788,25 @@ function renderAdminAddSyllabus() {
             <input id="man-new-year-label" class="add-syl-input" placeholder="e.g. 1st Year (Semester II)" />
           </div>
         </div>
-        <div style="margin-top:0.55rem;">
-          <label class="add-syl-label">Chapter / Lesson Name</label>
-          <input id="man-chap-name" class="add-syl-input" value="Core Topics" placeholder="e.g. HTML Basics" />
+        <div style="margin-top:0.6rem;padding:0.55rem 0.7rem;border:1px solid #fcd34d;background:#fffbeb;border-radius:0.5rem;">
+          <label style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.88rem;font-weight:700;color:#92400e;cursor:pointer;">
+            <input type="checkbox" id="man-pending-check" />
+            Mark as Syllabus Pending (Yellow Badge — no topics yet)
+          </label>
+          <div id="man-pending-msg-wrap" class="hidden" style="margin-top:0.45rem;">
+            <label class="add-syl-label" style="color:#92400e;">Yellow Notice Message (students ko yahi dikhega)</label>
+            <input id="man-pending-msg" class="add-syl-input" style="border-color:#fcd34d;" value="Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released." />
+          </div>
         </div>
-        <div style="margin-top:0.55rem;">
-          <label class="add-syl-label">Topics / Subtopics (har line me ek topic likho)</label>
-          <textarea id="man-topics" class="add-syl-input" rows="5" placeholder="Topic 1&#10;Topic 2&#10;Topic 3"></textarea>
+        <div id="man-topics-section">
+          <div style="margin-top:0.55rem;">
+            <label class="add-syl-label">Chapter / Lesson Name</label>
+            <input id="man-chap-name" class="add-syl-input" value="Core Topics" placeholder="e.g. HTML Basics" />
+          </div>
+          <div style="margin-top:0.55rem;">
+            <label class="add-syl-label">Topics / Subtopics (har line me ek topic likho)</label>
+            <textarea id="man-topics" class="add-syl-input" rows="5" placeholder="Topic 1&#10;Topic 2&#10;Topic 3"></textarea>
+          </div>
         </div>
         <div style="margin-top:0.6rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
           <button type="button" id="btn-save-manual-subject" class="btn btn-primary">Save Subject to Semester</button>
@@ -3928,6 +3949,29 @@ function renderAdminAddSyllabus() {
       manNewFields.classList.toggle('hidden', manTargetSel.value !== '__new__');
     });
   }
+  const manPendingCheck = document.getElementById('man-pending-check');
+  const manPendingWrap = document.getElementById('man-pending-msg-wrap');
+  const manTopicsSection = document.getElementById('man-topics-section');
+  if (manPendingCheck) {
+    manPendingCheck.addEventListener('change', () => {
+      const isPending = manPendingCheck.checked;
+      if (manPendingWrap) manPendingWrap.classList.toggle('hidden', !isPending);
+      if (manTopicsSection) manTopicsSection.classList.toggle('hidden', isPending);
+    });
+  }
+  document.querySelectorAll('[data-edit-sub-pending]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const si = cb.getAttribute('data-edit-sub-pending');
+      const wrap = document.querySelector(`[data-edit-sub-notice-wrap="${si}"]`);
+      if (wrap) wrap.classList.toggle('hidden', !cb.checked);
+      if (cb.checked) {
+        const inp = document.querySelector(`[data-edit-sub-notice="${si}"]`);
+        if (inp && !inp.value.trim()) {
+          inp.value = 'Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released.';
+        }
+      }
+    });
+  });
   const togglePromoteBtn = document.getElementById('btn-toggle-promote-box');
   const promoteBody = document.getElementById('promote-box-body');
   const promoteArrow = document.getElementById('promote-box-arrow');
@@ -5298,6 +5342,17 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
       const si = parseInt(inp.getAttribute('data-edit-sub-code'), 10);
       if (editingSubjectsDraft[si]) editingSubjectsDraft[si].code = inp.value.trim();
     });
+    document.querySelectorAll('[data-edit-sub-pending]').forEach((cb) => {
+      const si = parseInt(cb.getAttribute('data-edit-sub-pending'), 10);
+      if (!editingSubjectsDraft[si]) return;
+      if (cb.checked) {
+        const noticeInp = document.querySelector(`[data-edit-sub-notice="${si}"]`);
+        const msg = (noticeInp?.value || '').trim() || 'Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released.';
+        editingSubjectsDraft[si].missingNotice = msg;
+      } else {
+        delete editingSubjectsDraft[si].missingNotice;
+      }
+    });
     document.querySelectorAll('[data-edit-unit-title]').forEach((inp) => {
       const [si, ui] = inp.getAttribute('data-edit-unit-title').split(':').map(Number);
       if (editingSubjectsDraft[si]?.units?.[ui]) editingSubjectsDraft[si].units[ui].title = inp.value.trim();
@@ -5330,6 +5385,8 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     const subCat = (document.getElementById('man-sub-cat')?.value || '').trim() || 'Core';
     const unitTitle = (document.getElementById('man-unit-title')?.value || '').trim() || 'UNIT-I';
     const chapName = (document.getElementById('man-chap-name')?.value || '').trim() || 'Topics';
+    const isPending = !!document.getElementById('man-pending-check')?.checked;
+    const pendingMsg = (document.getElementById('man-pending-msg')?.value || '').trim() || 'Official unit-wise syllabus for this subject has not been provided by the college yet. Topics will be updated once released.';
     const rawTopics = (document.getElementById('man-topics')?.value || '')
       .split(/\r?\n/)
       .map((t) => t.trim())
@@ -5338,25 +5395,35 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
       showToast('Enter Subject Full Name!');
       return;
     }
-    if (rawTopics.length === 0) {
-      showToast('Enter at least 1 topic (one per line)!');
+    if (!isPending && rawTopics.length === 0) {
+      showToast('Enter at least 1 topic (or tick "Mark as Syllabus Pending")!');
       return;
     }
     const newId = `man_${Date.now().toString(36)}`;
-    const newSubject = {
-      id: newId,
-      shortName: subShort,
-      name: subName,
-      code: subCode,
-      category: subCat,
-      units: [
-        {
-          id: `${newId}_u1`,
-          title: unitTitle,
-          groups: [{ name: chapName, topics: rawTopics }]
+    const newSubject = isPending
+      ? {
+          id: newId,
+          shortName: subShort,
+          name: subName,
+          code: subCode,
+          category: subCat,
+          missingNotice: pendingMsg,
+          units: []
         }
-      ]
-    };
+      : {
+          id: newId,
+          shortName: subShort,
+          name: subName,
+          code: subCode,
+          category: subCat,
+          units: [
+            {
+              id: `${newId}_u1`,
+              title: unitTitle,
+              groups: [{ name: chapName, topics: rawTopics }]
+            }
+          ]
+        };
     let courseId, yearId, cName, cFullName, yLabel, yObj, cObj;
     if (targetVal === '__new__') {
       cName = (document.getElementById('man-new-course-name')?.value || '').trim();
