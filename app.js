@@ -390,9 +390,9 @@ const YEAR_1_SEM_1_SUBJECTS = [
   }
 ];
 
-// Saved in code for BCA 1st Year Semester II (will go live when Semester II begins)
+// BCA 1st Year Semester II (LIVE)
 const YEAR_1_SEM_2_RESERVE = {
-  isLive: false,
+  isLive: true,
   subjects: [
     {
       id: 'y1s2_cpp',
@@ -1841,10 +1841,18 @@ const COURSES = {
       bca_y1: {
         id: 'bca_y1',
         label: '1st Year (Semester I)',
-        shortLabel: '1st Year',
+        shortLabel: '1st Year (Sem I)',
         semLabel: 'BCA 1st Year • Semester I',
         subjects: YEAR_1_SEM_1_SUBJECTS,
-        sem2ComingSoon: true
+        sem2ComingSoon: false
+      },
+      bca_y1_s2: {
+        id: 'bca_y1_s2',
+        label: '1st Year (Semester II)',
+        shortLabel: '1st Year (Sem II)',
+        semLabel: 'BCA 1st Year • Semester II',
+        subjects: YEAR_1_SEM_2_RESERVE.subjects,
+        sem2ComingSoon: false
       },
       bca_y2: {
         id: 'bca_y2',
@@ -1873,6 +1881,8 @@ const COURSES = {
     }
   }
 };
+
+const BUILT_IN_COURSES_BASE = JSON.parse(JSON.stringify(COURSES));
 
 const STORAGE_KEY = 'syllabus_tracker_checklist_v1';
 const COURSE_STORAGE_KEY = 'syllabus_selected_course_v1';
@@ -2645,27 +2655,50 @@ function initFirebase() {
         let changed = false;
         snap.forEach((doc) => {
           const data = doc.data();
-          if (data && data.id && data.years) {
-            if (!COURSES[data.id]) {
+          if (!data || !data.id) return;
+          const deletedSet = new Set(Array.isArray(data.deletedYears) ? data.deletedYears : []);
+          const baseCourse = BUILT_IN_COURSES_BASE[data.id];
+          const rawYears = baseCourse
+            ? { ...JSON.parse(JSON.stringify(baseCourse.years || {})), ...(data.years || {}) }
+            : { ...(data.years || {}) };
+          const mergedYears = {};
+          Object.entries(rawYears).forEach(([yk, yv]) => {
+            if (!deletedSet.has(yk) && yv) mergedYears[yk] = yv;
+          });
+          const remainingKeys = Object.keys(mergedYears);
+          if (!baseCourse) {
+            if (remainingKeys.length === 0) {
+              if (COURSES[data.id]) delete COURSES[data.id];
+            } else {
               COURSES[data.id] = {
                 id: data.id,
                 name: data.name || data.id.toUpperCase(),
                 fullName: data.fullName || data.name || data.id.toUpperCase(),
-                defaultYear: data.defaultYear || Object.keys(data.years)[0],
-                years: data.years,
+                defaultYear: (data.defaultYear && mergedYears[data.defaultYear]) ? data.defaultYear : remainingKeys[0],
+                years: mergedYears,
                 isCustom: true,
                 hasCustomDoc: true
               };
-            } else {
-              COURSES[data.id].years = { ...COURSES[data.id].years, ...data.years };
-              COURSES[data.id].hasCustomDoc = true;
             }
-            changed = true;
+          } else {
+            COURSES[data.id].years = mergedYears;
+            COURSES[data.id].hasCustomDoc = true;
+            if (!mergedYears[COURSES[data.id].defaultYear] && remainingKeys.length > 0) {
+              COURSES[data.id].defaultYear = remainingKeys[0];
+            }
           }
+          changed = true;
         });
         if (changed) {
+          if (COURSES[selectedCourse] && COURSES[selectedCourse].years && !COURSES[selectedCourse].years[selectedYear]) {
+            const firstKey = Object.keys(COURSES[selectedCourse].years)[0];
+            if (firstKey) selectedYear = firstKey;
+          }
           updateYearUI();
           render();
+          if (document.getElementById('admin-modal')?.classList.contains('open') && adminDashboardMode === 'add') {
+            renderAdminAddSyllabus();
+          }
         }
       },
       () => {}
@@ -2688,7 +2721,66 @@ function initFirebase() {
   }
 }
 
+function findYearObjectById(yrKey) {
+  for (const [cId, cObj] of Object.entries(COURSES)) {
+    if (cObj && cObj.years && cObj.years[yrKey]) {
+      return { courseId: cId, yearObj: cObj.years[yrKey] };
+    }
+  }
+  return null;
+}
+
+function getAllActiveTopicIds() {
+  const valid = new Set();
+  Object.values(COURSES).forEach((cObj) => {
+    Object.values(cObj.years || {}).forEach((yObj) => {
+      (yObj.subjects || []).forEach((sub) => {
+        (sub.units || []).forEach((unit) => {
+          (unit.groups || []).forEach((g, gi) => {
+            (g.topics || []).forEach((_, ti) => {
+              valid.add(getTopicId(unit.id, gi, ti));
+            });
+          });
+        });
+      });
+    });
+  });
+  return valid;
+}
+
 function getStudentStatsForYear(u, yrKey) {
+  const found = findYearObjectById(yrKey);
+  if (!found) {
+    return { pct: 0, done: 0, total: 0, subjectsObj: {} };
+  }
+  const subList = found.yearObj.subjects || [];
+  if (subList.length === 0) {
+    return { pct: 0, done: 0, total: 0, subjectsObj: {} };
+  }
+  if (u && u.checkedMap && typeof u.checkedMap === 'object') {
+    let total = 0, done = 0;
+    const subjectsObj = {};
+    subList.forEach((sub) => {
+      let sTotal = 0, sDone = 0;
+      (sub.units || []).forEach((unit) => {
+        (unit.groups || []).forEach((g, gi) => {
+          (g.topics || []).forEach((_, ti) => {
+            sTotal++;
+            if (u.checkedMap[getTopicId(unit.id, gi, ti)]) sDone++;
+          });
+        });
+      });
+      total += sTotal;
+      done += sDone;
+      if (!sub.missingNotice) subjectsObj[sub.shortName] = sTotal ? Math.round((sDone / sTotal) * 100) : 0;
+    });
+    return {
+      pct: total ? Math.round((done / total) * 100) : 0,
+      done,
+      total,
+      subjectsObj
+    };
+  }
   if (yrKey === 'bca_y1') {
     return {
       pct: u.year1Pct ?? u.overallPct ?? 0,
@@ -2705,12 +2797,79 @@ function getStudentStatsForYear(u, yrKey) {
       subjectsObj: u.bcomY1Subjects || u.subjectStats
     };
   }
+  if (yrKey === 'bca_y2') {
+    return {
+      pct: u.year2Pct ?? u.overallPct ?? 0,
+      done: u.year2Done ?? u.doneCount ?? 0,
+      total: u.year2Total ?? u.totalCount ?? 0,
+      subjectsObj: u.year2Subjects || u.subjectStats
+    };
+  }
   return {
-    pct: u.year2Pct ?? u.overallPct ?? 0,
-    done: u.year2Done ?? u.doneCount ?? 0,
-    total: u.year2Total ?? u.totalCount ?? 0,
-    subjectsObj: u.year2Subjects || u.subjectStats
+    pct: u.overallPct ?? 0,
+    done: u.doneCount ?? 0,
+    total: u.totalCount ?? 0,
+    subjectsObj: u.subjectStats
   };
+}
+
+function syncAllStudentsProgressWithCurrentSyllabus(showSummaryToast) {
+  if (!fbDb || !canAdminAddSyllabus(currentUser)) return Promise.resolve(0);
+  const validIds = getAllActiveTopicIds();
+
+  let localChanged = false;
+  Object.keys(checkedMap).forEach((tid) => {
+    if (!validIds.has(tid)) {
+      delete checkedMap[tid];
+      localChanged = true;
+    }
+  });
+  if (localChanged) {
+    saveLocalState();
+  }
+
+  return fbDb.collection('users').get().then((snap) => {
+    const updates = [];
+    snap.forEach((doc) => {
+      const u = doc.data() || {};
+      const oldMap = u.checkedMap || {};
+      const cleanedMap = {};
+      let mapChanged = false;
+      Object.keys(oldMap).forEach((tid) => {
+        if (oldMap[tid] && validIds.has(tid)) {
+          cleanedMap[tid] = true;
+        } else if (oldMap[tid]) {
+          mapChanged = true;
+        }
+      });
+      const norm = normalizeCourseYear(u.selectedCourse, u.selectedYear);
+      const yrChanged = (u.selectedCourse !== norm.course || u.selectedYear !== norm.year);
+      const payload = computePayloadForStudentMap({ ...u, selectedCourse: norm.course, selectedYear: norm.year }, cleanedMap);
+      const statsChanged =
+        (u.overallPct ?? 0) !== payload.overallPct ||
+        (u.doneCount ?? 0) !== payload.doneCount ||
+        (u.totalCount ?? 0) !== payload.totalCount ||
+        (u.year1Pct ?? 0) !== payload.year1Pct ||
+        (u.year1Total ?? 0) !== payload.year1Total ||
+        (u.year2Pct ?? 0) !== payload.year2Pct ||
+        (u.year2Total ?? 0) !== payload.year2Total ||
+        (u.bcomY1Pct ?? 0) !== payload.bcomY1Pct ||
+        (u.bcomY1Total ?? 0) !== payload.bcomY1Total;
+      if (mapChanged || yrChanged || statsChanged) {
+        if (yrChanged) {
+          payload.selectedCourse = norm.course;
+          payload.selectedYear = norm.year;
+        }
+        updates.push(fbDb.collection('users').doc(doc.id).update(payload).catch(() => {}));
+      }
+    });
+    return Promise.all(updates).then(() => {
+      if (showSummaryToast) {
+        showToast(updates.length > 0 ? `Synced & cleaned ${updates.length} student(s) progress!` : 'All student progress is already clean & synced!');
+      }
+      return updates.length;
+    });
+  }).catch(() => 0);
 }
 
 function renderAdminUserCard(u, yrKey, cacheIdx) {
@@ -3450,7 +3609,7 @@ function renderAdminAddSyllabus() {
               <button type="button" data-preview-course="${escapeHtml(c.id)}" data-preview-year="${escapeHtml(y.id)}" class="btn btn-outline">Preview</button>
               <button type="button" data-edit-course="${escapeHtml(c.id)}" data-edit-year="${escapeHtml(y.id)}" class="btn btn-outline">Edit Subjects/Units</button>
               ${c.isCustom || !['bca_y1', 'bca_y2', 'bcom_y1'].includes(y.id) ? `<button type="button" data-toggle-publish-course="${escapeHtml(c.id)}" data-toggle-publish-year="${escapeHtml(y.id)}" class="btn ${y.isDraft ? 'btn-primary' : 'btn-muted'}">${y.isDraft ? 'Publish' : 'Hide'}</button>` : ''}
-              ${!['bca_y1', 'bca_y2', 'bcom_y1'].includes(y.id) ? `<button type="button" data-delete-custom-year="${escapeHtml(c.id)}" data-year-id="${escapeHtml(y.id)}" class="btn btn-danger-soft">Delete Year</button>` : ''}
+              <button type="button" data-delete-custom-year="${escapeHtml(c.id)}" data-year-id="${escapeHtml(y.id)}" class="btn btn-danger-soft">Delete Semester</button>
             </div>
           </div>
         `
@@ -3600,7 +3759,10 @@ function renderAdminAddSyllabus() {
     </div>
 
     <div class="add-syl-card">
-      <div style="font-weight:700;font-size:0.95rem;margin-bottom:0.4rem;">Manage Courses &amp; Edit Any Subject/Unit</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
+        <div style="font-weight:700;font-size:0.95rem;">Manage Courses &amp; Edit Any Subject/Unit</div>
+        <button type="button" id="btn-sync-all-progress" class="btn btn-outline" style="padding:0.25rem 0.65rem;font-size:0.75rem;">Sync &amp; Clean Progress</button>
+      </div>
       ${customCoursesHtml}
     </div>
   `;
@@ -4884,6 +5046,7 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
       fullName: (existing && existing.fullName) || cName,
       defaultYear: existing ? existing.defaultYear : yId,
       years: mergedYears,
+      deletedYears: firebase.firestore.FieldValue.arrayRemove(yId),
       updatedAt: new Date().toISOString()
     };
     statusEl.textContent = isDraft ? 'Saving draft...' : 'Publishing to website...';
@@ -4973,6 +5136,15 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     return;
   }
 
+  if (e.target.closest('#btn-sync-all-progress') && fbDb && canAdminAddSyllabus(currentUser)) {
+    openModal(
+      'Sync & Clean All Student Progress?',
+      'Removes deleted semester/subject ticks from every student and recalculates all progress bars & leaderboards to match active subjects.',
+      () => syncAllStudentsProgressWithCurrentSyllabus(true)
+    );
+    return;
+  }
+
   if (e.target.closest('#btn-save-edited-year') && fbDb && editingCourseMeta) {
     syncEditorDraftFromDom();
     const { courseId, yearId } = editingCourseMeta;
@@ -4996,7 +5168,8 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
         updateYearUI();
         render();
         renderAdminAddSyllabus();
-        showToast('Changes saved!');
+        showToast('Changes saved! Syncing student progress...');
+        syncAllStudentsProgressWithCurrentSyllabus(true);
       }).catch((err) => showToast(err.message || 'Save failed'));
     }
     return;
@@ -5129,31 +5302,66 @@ document.getElementById('admin-year-containers').addEventListener('click', (e) =
     const yId = delYearBtn.getAttribute('data-year-id');
     const cObj = COURSES[cId];
     if (!cObj) return;
+    const isBuiltInCourse = Boolean(BUILT_IN_COURSES_BASE[cId]);
+    const isBuiltInYear = Boolean(BUILT_IN_COURSES_BASE[cId]?.years?.[yId]);
+    const remaining = { ...cObj.years };
+    delete remaining[yId];
+    const remainingKeys = Object.keys(remaining);
+    if (isBuiltInCourse && remainingKeys.length === 0) {
+      showToast('Cannot delete the only remaining semester of this course');
+      return;
+    }
+    const semName = cObj.years[yId]?.label || yId;
     openModal(
-      'Delete Syllabus?',
-      `Are you sure you want to delete ${cObj.name} (${cObj.years[yId]?.label || yId})?`,
+      'Delete Semester?',
+      `Are you sure you want to permanently delete "${semName}" from ${cObj.name}?`,
       () => {
-        const remaining = { ...cObj.years };
-        delete remaining[yId];
-        if (Object.keys(remaining).length === 0) {
+        const afterDelete = (toastMsg) => {
+          if (previewDraftState && previewDraftState.courseId === cId && (previewDraftState.yearId === yId || remainingKeys.length === 0)) {
+            previewDraftState = null;
+          }
+          if (selectedCourse === cId && selectedYear === yId && remainingKeys.length > 0) {
+            selectedYear = remainingKeys[0];
+          }
+          updateYearUI();
+          render();
+          renderAdminAddSyllabus();
+          showToast(toastMsg);
+          syncAllStudentsProgressWithCurrentSyllabus(true);
+        };
+        if (!isBuiltInCourse && remainingKeys.length === 0) {
           fbDb.collection('courses').doc(cId).delete().then(() => {
             delete COURSES[cId];
-            if (previewDraftState && previewDraftState.courseId === cId) previewDraftState = null;
-            updateYearUI();
-            render();
-            renderAdminAddSyllabus();
-            showToast('Course deleted');
-          });
+            if (selectedCourse === cId) {
+              selectedCourse = 'bca';
+              selectedYear = COURSES.bca?.defaultYear || Object.keys(COURSES.bca?.years || {})[0];
+            }
+            afterDelete('Course deleted!');
+          }).catch((err) => showToast(err.message || 'Delete failed'));
         } else {
-          fbDb.collection('courses').doc(cId).update({
-            [`years.${yId}`]: firebase.firestore.FieldValue.delete()
-          }).then(() => {
+          const ref = fbDb.collection('courses').doc(cId);
+          const deleteOp = isBuiltInYear
+            ? ref.set({
+                id: cId,
+                name: cObj.name,
+                fullName: cObj.fullName || cObj.name,
+                deletedYears: firebase.firestore.FieldValue.arrayUnion(yId),
+                updatedAt: new Date().toISOString()
+              }, { merge: true }).then(() => (
+                cObj.hasCustomDoc
+                  ? ref.update({ [`years.${yId}`]: firebase.firestore.FieldValue.delete() }).catch(() => {})
+                  : Promise.resolve()
+              ))
+            : ref.update({
+                [`years.${yId}`]: firebase.firestore.FieldValue.delete(),
+                updatedAt: new Date().toISOString()
+              });
+          deleteOp.then(() => {
             COURSES[cId].years = remaining;
-            if (previewDraftState && previewDraftState.yearId === yId) previewDraftState = null;
-            updateYearUI();
-            render();
-            renderAdminAddSyllabus();
-            showToast('Year deleted permanently!');
+            if (!remaining[COURSES[cId].defaultYear] && remainingKeys.length > 0) {
+              COURSES[cId].defaultYear = remainingKeys[0];
+            }
+            afterDelete('Semester deleted permanently!');
           }).catch((err) => showToast(err.message || 'Delete failed'));
         }
       }
